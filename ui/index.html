@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stay-Awake — Keep-Alive &amp; Uptime Paneli</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2310b981'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2310b981' stroke-opacity='0.35' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/about.css">
+</head>
+<body>
+  <section id="lock-screen" class="lock-screen">
+    <div class="lock-top-action">
+      <button type="button" class="icon-btn" id="lock-theme-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="lock-card">
+      <div class="lock-brand">
+        <span class="status-beacon is-up" aria-hidden="true"></span>
+        <h1>Stay-Awake</h1>
+      </div>
+      <p class="lock-desc">Keep-Alive ve Uptime paneline erişmek için gizli erişim anahtarınızı girin.</p>
+
+      <form id="lock-form" novalidate>
+        <div class="field">
+          <label for="access-key-input">Erişim Anahtarı (ACCESS_KEY)</label>
+          <div class="input-with-action">
+            <input type="password" id="access-key-input" placeholder="Gizli anahtarınızı girin" autocomplete="current-password" required>
+            <button type="button" class="input-icon-btn" id="toggle-key-visibility" aria-label="Anahtarı göster veya gizle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p id="lock-error" class="form-error" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="lock-submit-btn">Kilidi Aç</button>
+      </form>
+
+      <div class="lock-hint">
+        <span class="hint-dot" aria-hidden="true"></span>
+        <span>Önizleme modu: Şimdilik en az 3 karakterli herhangi bir anahtar ile giriş yapabilirsiniz.</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="navbar-left">
+          <button type="button" class="brand-btn" id="brand-home">
+            <span class="status-beacon is-up" id="global-status-dot" aria-hidden="true"></span>
+            <span class="brand-name">Stay-Awake</span>
+          </button>
+
+          <nav class="nav-tabs" aria-label="Ana gezinme">
+            <button type="button" class="nav-tab is-active" data-tab="dashboard">Panel</button>
+            <button type="button" class="nav-tab" data-tab="about">Nasıl Çalışır?</button>
+          </nav>
+        </div>
+
+        <div class="navbar-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="add-target-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Yeni Hedef</span>
+          </button>
+
+          <button type="button" class="icon-btn" id="theme-toggle-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="lock-app-btn" title="Kilitle / Çıkış Yap" aria-label="Kilitle ve Çıkış Yap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-label">Toplam Hedef</span>
+            <strong class="summary-value" id="stat-total">0</strong>
+            <span class="summary-sub" id="stat-total-sub">0 aktif izleme</span>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Aktif / Hatalı</span>
+            <strong class="summary-value">
+              <span class="text-up" id="stat-up-count">0</span>
+              <span class="summary-sep">/</span>
+              <span class="text-down" id="stat-down-count">0</span>
+            </strong>
+            <span class="summary-sub" id="stat-health-sub">Tüm sistemler normal</span>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Ortalama Yanıt Süresi</span>
+            <strong class="summary-value" id="stat-avg-ms">—</strong>
+            <span class="summary-sub" id="stat-avg-sub">Son başarılı kontroller</span>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">Son 24 Saat Uptime</span>
+            <strong class="summary-value" id="stat-uptime">—</strong>
+            <span class="summary-sub" id="stat-uptime-sub">Genel erişilebilirlik</span>
+          </article>
+        </div>
+
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <h2 class="section-title">İzlenen Hedefler</h2>
+            <div class="filter-pills" role="tablist" aria-label="Durum filtresi">
+              <button type="button" class="filter-pill is-active" data-filter="all">Tümü</button>
+              <button type="button" class="filter-pill" data-filter="up">Aktif</button>
+              <button type="button" class="filter-pill" data-filter="down">Hatalı</button>
+              <button type="button" class="filter-pill" data-filter="paused">Duraklatıldı</button>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M21 21l-4.35-4.35"></path>
+              </svg>
+              <input type="search" id="target-search" placeholder="İsim veya URL ara..." aria-label="Hedef ara">
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="test-all-btn">Tümünü Test Et</button>
+          </div>
+        </div>
+
+        <div id="target-list" class="target-list"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </div>
+          <h3 id="empty-state-title">Henüz izlenen bir hedef yok</h3>
+          <p id="empty-state-desc">Ücretsiz sunucularını veya veritabanlarını uyanık tutmak için ilk hedefini ekle.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-add-btn">Yeni Hedef Ekle</button>
+        </div>
+      </section>
+
+      <section id="tab-about" class="tab-panel about-wrap" hidden>
+        <div class="about-hero">
+          <h2>Sunucuların uyumasın, veritabanların duraklamasın</h2>
+          <p>
+            Azure Free ve Render gibi ücretsiz sunucular kısa süre ziyaretçi gelmeyince uykuya geçer;
+            Supabase gibi veritabanları ise 7 gün işlem görmezse kapanır.
+            Stay-Awake, belirlediğin aralıklarla hafif istekler atarak servislerini 7/24 canlı tutar.
+          </p>
+          <div class="about-tags">
+            <span>Program indirme yok</span>
+            <span>PC açık kalmaz</span>
+            <span>Tamamen ücretsiz Cloudflare</span>
+          </div>
+        </div>
+
+        <div class="about-block">
+          <h3 class="about-heading">Nasıl Çalışır?</h3>
+          <div class="flow-diagram">
+            <div class="flow-step">
+              <span class="flow-num">1</span>
+              <h4>Zamanlayıcı açılır</h4>
+              <p>Cloudflare Cron 7/24 arka planda çalışır.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step">
+              <span class="flow-num">2</span>
+              <h4>İstek gönderilir</h4>
+              <p>Sırası gelen adreslere kısa bir yoklama atılır.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step">
+              <span class="flow-num">3</span>
+              <h4>Servis canlı kalır</h4>
+              <p>Sunucu uyumaz, 7 günlük sayaç sıfırlanır.</p>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-step">
+              <span class="flow-num">4</span>
+              <h4>Hız kaydedilir</h4>
+              <p>Yanıt süresi kendi veritabanına işlenir.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-block">
+          <h3 class="about-heading">Neden Güvenli?</h3>
+          <div class="info-grid-3">
+            <article class="info-card">
+              <h4>Kendi hesabında çalışır</h4>
+              <p>Ortak sunucu yok. Kodu kendi Cloudflare hesabına kurarsın, trafik yalnızca sana aittir.</p>
+            </article>
+            <article class="info-card">
+              <h4>Şifre olmadan açılmaz</h4>
+              <p>Linki bilinse bile <code>ACCESS_KEY</code> girmeden panele erişilemez.</p>
+            </article>
+            <article class="info-card">
+              <h4>Sırlar GitHub'a gitmez</h4>
+              <p>Erişim anahtarı koda yazılmaz; yalnızca Cloudflare Secrets içinde saklanır.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="about-block">
+          <h3 class="about-heading">3 Dakikada Kendi Hesabına Kur</h3>
+          <ol class="setup-steps">
+            <li class="setup-step">
+              <span class="step-badge">1</span>
+              <div class="step-body">
+                <h4>Repoyu indir</h4>
+                <div class="code-block">
+                  <code>git clone https://github.com/KULLANICI_ADIN/Stay-Awake.git &amp;&amp; cd Stay-Awake</code>
+                  <button type="button" class="copy-btn" data-copy="git clone https://github.com/KULLANICI_ADIN/Stay-Awake.git &amp;&amp; cd Stay-Awake">Kopyala</button>
+                </div>
+              </div>
+            </li>
+
+            <li class="setup-step">
+              <span class="step-badge">2</span>
+              <div class="step-body">
+                <h4>Kur ve Cloudflare hesabına bağlan</h4>
+                <div class="code-block">
+                  <code>npm install &amp;&amp; npx wrangler login</code>
+                  <button type="button" class="copy-btn" data-copy="npm install &amp;&amp; npx wrangler login">Kopyala</button>
+                </div>
+              </div>
+            </li>
+
+            <li class="setup-step">
+              <span class="step-badge">3</span>
+              <div class="step-body">
+                <h4>Veritabanını oluştur</h4>
+                <p>Çıktıdaki <code>database_id</code> değerini <code>wrangler.toml</code> içine ekle, sonra tabloyu kur.</p>
+                <div class="code-block">
+                  <code>npx wrangler d1 create stay-awake-db</code>
+                  <button type="button" class="copy-btn" data-copy="npx wrangler d1 create stay-awake-db">Kopyala</button>
+                </div>
+                <div class="code-block">
+                  <code>npx wrangler d1 migrations apply stay-awake-db --remote</code>
+                  <button type="button" class="copy-btn" data-copy="npx wrangler d1 migrations apply stay-awake-db --remote">Kopyala</button>
+                </div>
+              </div>
+            </li>
+
+            <li class="setup-step">
+              <span class="step-badge">4</span>
+              <div class="step-body">
+                <h4>Giriş anahtarını tanımla</h4>
+                <div class="code-block">
+                  <code>npx wrangler secret put ACCESS_KEY</code>
+                  <button type="button" class="copy-btn" data-copy="npx wrangler secret put ACCESS_KEY">Kopyala</button>
+                </div>
+              </div>
+            </li>
+
+            <li class="setup-step">
+              <span class="step-badge">5</span>
+              <div class="step-body">
+                <h4>Yayınla</h4>
+                <div class="code-block">
+                  <code>npx wrangler deploy</code>
+                  <button type="button" class="copy-btn" data-copy="npx wrangler deploy">Kopyala</button>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="target-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="target-modal-title">
+      <div class="modal-header">
+        <h3 id="target-modal-title">Yeni Hedef Ekle</h3>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="target-modal" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="target-form" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="target-id">
+
+          <div class="template-section" id="template-section">
+            <span class="field-caption">Hızlı Şablonlar</span>
+            <div class="template-grid">
+              <button type="button" class="template-chip" data-template="azure">Azure Free API · 15 dk</button>
+              <button type="button" class="template-chip" data-template="render">Render Servis · 10 dk</button>
+              <button type="button" class="template-chip" data-template="supabase">Supabase DB · 12 sa</button>
+              <button type="button" class="template-chip" data-template="site">Web Sitesi · 5 dk</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="target-name">Hedef Adı</label>
+            <input type="text" id="target-name" placeholder="Örn: Portföy API (Azure F1)" maxlength="80" required>
+          </div>
+
+          <div class="field">
+            <label for="target-url">Hedef URL</label>
+            <input type="url" id="target-url" placeholder="https://ornek-servis.azurewebsites.net/health" required>
+          </div>
+
+          <div class="field">
+            <label for="target-method">HTTP Metodu</label>
+            <select id="target-method">
+              <option value="GET">GET</option>
+              <option value="HEAD">HEAD</option>
+              <option value="POST">POST</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Kontrol Sıklığı</label>
+            <div class="interval-grid" id="interval-presets">
+              <button type="button" class="interval-btn" data-minutes="5">5 dk</button>
+              <button type="button" class="interval-btn" data-minutes="10">10 dk</button>
+              <button type="button" class="interval-btn is-selected" data-minutes="15">15 dk</button>
+              <button type="button" class="interval-btn" data-minutes="30">30 dk</button>
+              <button type="button" class="interval-btn" data-minutes="60">1 sa</button>
+              <button type="button" class="interval-btn" data-minutes="360">6 sa</button>
+              <button type="button" class="interval-btn" data-minutes="720">12 sa</button>
+              <button type="button" class="interval-btn" data-minutes="1440">24 sa</button>
+              <button type="button" class="interval-btn" data-minutes="custom">Özel</button>
+            </div>
+            <div class="custom-interval-wrap" id="custom-interval-wrap" hidden>
+              <input type="number" id="target-custom-interval" min="1" max="10080" placeholder="Dakika girin (örn. 45)">
+              <span class="input-unit">dakika</span>
+            </div>
+          </div>
+
+          <details class="advanced-box" id="advanced-details">
+            <summary>Gelişmiş Ayarlar</summary>
+            <div class="advanced-content">
+              <div class="field">
+                <div class="field-header">
+                  <label>Özel Header'lar</label>
+                  <button type="button" class="btn-link" id="add-header-btn">+ Header Ekle</button>
+                </div>
+                <div id="headers-container" class="headers-list"></div>
+                <p class="field-help">Örn: <code>x-health-key</code> veya Supabase için <code>apikey</code> başlığı ekleyebilirsiniz.</p>
+              </div>
+
+              <div class="field">
+                <label for="target-timeout">Zaman Aşımı (sn)</label>
+                <input type="number" id="target-timeout" min="3" max="60" value="10">
+              </div>
+            </div>
+          </details>
+
+          <p id="target-form-error" class="form-error" hidden></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="target-modal">İptal</button>
+          <button type="submit" class="btn btn-primary" id="target-save-btn">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal-backdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal-header">
+        <div class="detail-header-info">
+          <div class="detail-title-row">
+            <h3 id="detail-title">Hedef Detayı</h3>
+            <span id="detail-status" class="status-badge"></span>
+          </div>
+          <a id="detail-url" class="detail-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="detail-header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="detail-test-btn">Şimdi Test Et</button>
+          <button type="button" class="icon-btn modal-close-btn" data-close-modal="detail-modal" aria-label="Kapat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-stats">
+          <div class="detail-stat">
+            <span>Ortalama Süre</span>
+            <strong id="detail-avg-ms">—</strong>
+          </div>
+          <div class="detail-stat">
+            <span>En Hızlı / En Yavaş</span>
+            <strong id="detail-minmax-ms">—</strong>
+          </div>
+          <div class="detail-stat">
+            <span>Son 24 Kontrol</span>
+            <strong id="detail-uptime">—</strong>
+          </div>
+          <div class="detail-stat">
+            <span>Metot / Sıklık</span>
+            <strong id="detail-meta">—</strong>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h4>Yanıt Süresi Grafiği (ms)</h4>
+            <div class="chart-legend">
+              <span><i class="legend-dot is-up"></i> Başarılı</span>
+              <span><i class="legend-dot is-down"></i> Hatalı</span>
+            </div>
+          </div>
+          <div id="response-chart" class="response-chart"></div>
+        </div>
+
+        <div class="logs-section">
+          <div class="logs-header">
+            <h4>Son Kontroller</h4>
+            <span class="meta-pill" id="detail-log-count">0 kayıt</span>
+          </div>
+          <div class="table-wrap">
+            <table class="logs-table">
+              <thead>
+                <tr>
+                  <th>Saat</th>
+                  <th>HTTP Durum</th>
+                  <th>Süre</th>
+                  <th>Mesaj / Hata</th>
+                </tr>
+              </thead>
+              <tbody id="detail-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <h3 id="confirm-title">Hedefi Sil</h3>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="confirm-modal" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Vazgeç</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="floating-tooltip" class="floating-tooltip" role="tooltip" hidden></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
