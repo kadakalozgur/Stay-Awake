@@ -228,93 +228,218 @@
 
       <section id="tab-about" class="tab-panel about-wrap" hidden>
         <div class="about-hero">
-          <h2>Sunucuların uyumasın, veritabanların duraklamasın</h2>
-          <p>
-            Azure Free ve Render gibi ücretsiz sunucular kısa süre ziyaretçi gelmeyince uykuya geçer;
-            Supabase gibi veritabanları ise 7 gün işlem görmezse kapanır.
-            Stay-Awake, belirlediğin aralıklarla hafif istekler atarak servislerini 7/24 canlı tutar.
-          </p>
-          <div class="about-tags">
-            <span>Program indirme yok</span>
-            <span>PC açık kalmaz</span>
-            <span>Ücretsiz Cloudflare Workers</span>
+          <div class="about-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h4l3-8 4 16 3-8h6"></path>
+            </svg>
+          </div>
+
+          <div class="about-hero-body">
+            <span class="status-badge is-up">7/24 Keep-Alive &amp; Uptime</span>
+            <h2>Sunucuların uyumasın, veritabanların duraklamasın</h2>
+            <p>
+              Azure Free ve Render gibi ücretsiz sunucular kısa süre ziyaretçi gelmeyince uykuya geçer;
+              Supabase gibi veritabanları 7 gün işlem görmezse duraklar.
+              Stay-Awake, belirlediğin aralıklarla hafif istekler göndererek servislerini 7/24 canlı tutar.
+            </p>
+            <div class="about-tags">
+              <span class="about-tag is-green">Program indirme yok</span>
+              <span class="about-tag is-blue">PC açık kalmaz</span>
+              <span class="about-tag is-purple">Ücretsiz Cloudflare Workers</span>
+            </div>
           </div>
         </div>
 
         <div class="about-block">
-          <h3 class="about-heading">Nasıl Çalışır?</h3>
+          <div class="about-section-head">
+            <h3 class="section-title">
+              <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span>Arka Planda Nasıl Çalışır?</span>
+            </h3>
+          </div>
+
           <div class="flow-diagram">
-            <div class="flow-step">
-              <span class="flow-num">1</span>
+            <article class="flow-step">
+              <div class="flow-step-top">
+                <div class="summary-icon is-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                  </svg>
+                </div>
+                <span class="flow-badge">01</span>
+              </div>
               <h4>Zamanlayıcı açılır</h4>
-              <p>Cloudflare Cron 7/24 arka planda çalışır.</p>
+              <p>Cloudflare Cron 7/24 arka planda devreye girer.</p>
+            </article>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 6 15 12 9 18"></polyline>
+              </svg>
             </div>
-            <div class="flow-arrow" aria-hidden="true">→</div>
-            <div class="flow-step">
-              <span class="flow-num">2</span>
-              <h4>İstek gönderilir</h4>
-              <p>Sırası gelen adreslere kısa bir yoklama atılır.</p>
+
+            <article class="flow-step">
+              <div class="flow-step-top">
+                <div class="summary-icon is-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2z"></path>
+                  </svg>
+                </div>
+                <span class="flow-badge">02</span>
+              </div>
+              <h4>Kısa istek atılır</h4>
+              <p>Sırası gelen adreslere hafif bir HTTP yoklaması gider.</p>
+            </article>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 6 15 12 9 18"></polyline>
+              </svg>
             </div>
-            <div class="flow-arrow" aria-hidden="true">→</div>
-            <div class="flow-step">
-              <span class="flow-num">3</span>
-              <h4>Servis canlı kalır</h4>
-              <p>Sunucu uyumaz, 7 günlük sayaç sıfırlanır.</p>
+
+            <article class="flow-step">
+              <div class="flow-step-top">
+                <div class="summary-icon is-green" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 5.25a1 1 0 0 1 1.52-.85l10.5 6.75a1 1 0 0 1 0 1.7l-10.5 6.75A1 1 0 0 1 7 18.75V5.25z"></path>
+                  </svg>
+                </div>
+                <span class="flow-badge">03</span>
+              </div>
+              <h4>Servis uyanık kalır</h4>
+              <p>Sunucu uyumaz, 7 günlük veritabanı sayacı sıfırlanır.</p>
+            </article>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 6 15 12 9 18"></polyline>
+              </svg>
             </div>
-            <div class="flow-arrow" aria-hidden="true">→</div>
-            <div class="flow-step">
-              <span class="flow-num">4</span>
+
+            <article class="flow-step">
+              <div class="flow-step-top">
+                <div class="summary-icon is-purple" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="4" y="13" width="3.8" height="7" rx="1.4"></rect>
+                    <rect x="10.1" y="9" width="3.8" height="11" rx="1.4"></rect>
+                    <rect x="16.2" y="4" width="3.8" height="16" rx="1.4"></rect>
+                  </svg>
+                </div>
+                <span class="flow-badge">04</span>
+              </div>
               <h4>Hız kaydedilir</h4>
-              <p>Yanıt süresi kendi veritabanına işlenir.</p>
-            </div>
+              <p>Yanıt süresi kendi D1 veritabanına ve grafiklere işlenir.</p>
+            </article>
           </div>
         </div>
 
         <div class="about-block">
-          <h3 class="about-heading">Neden Güvenli?</h3>
+          <div class="about-section-head">
+            <h3 class="section-title">
+              <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>Neden Güvenli?</span>
+            </h3>
+          </div>
+
           <div class="info-grid-3">
-            <article class="info-card">
-              <h4>Kendi hesabında çalışır</h4>
-              <p>Ortak sunucu yok. Reponu fork'layıp kendi Cloudflare hesabına kurarsın; trafik yalnızca sana aittir.</p>
+            <article class="info-card accent-blue">
+              <div class="about-tile is-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                </svg>
+              </div>
+              <div>
+                <h4>Kendi hesabında çalışır</h4>
+                <p>Ortak sunucu yok. Reponu fork'layıp kendi Cloudflare hesabına kurarsın; trafik yalnızca sana aittir.</p>
+              </div>
             </article>
-            <article class="info-card">
-              <h4>Şifre olmadan açılmaz</h4>
-              <p>Linki bilinse bile <code>ACCESS_KEY</code> girmeden panele erişilemez.</p>
+
+            <article class="info-card accent-green">
+              <div class="about-tile is-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <div>
+                <h4>Anahtar olmadan açılmaz</h4>
+                <p>Linki bilinse bile <code>ACCESS_KEY</code> girmeden panele ve hiçbir veriye erişilemez.</p>
+              </div>
             </article>
-            <article class="info-card">
-              <h4>Sırlar GitHub'a gitmez</h4>
-              <p>Erişim anahtarı koda yazılmaz; yalnızca Cloudflare Secrets içinde saklanır.</p>
+
+            <article class="info-card accent-purple">
+              <div class="about-tile is-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+                </svg>
+              </div>
+              <div>
+                <h4>Sırlar GitHub'a gitmez</h4>
+                <p>Erişim anahtarı koda yazılmaz; yalnızca Cloudflare Secrets kasasında şifreli saklanır.</p>
+              </div>
             </article>
           </div>
         </div>
 
         <div class="about-block">
-          <h3 class="about-heading">3 Adımda Kendi Hesabına Kur (Terminal Gerekmez)</h3>
+          <div class="about-section-head">
+            <h3 class="section-title">
+              <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 12 12 17 22 12"></polyline>
+                <polyline points="2 17 12 22 22 17"></polyline>
+              </svg>
+              <span>3 Adımda Kendi Hesabına Kur</span>
+            </h3>
+            <span class="meta-pill is-fast">Terminal gerekmez</span>
+          </div>
+
           <ol class="setup-steps">
-            <li class="setup-step">
-              <span class="step-badge">1</span>
+            <li class="setup-step accent-blue">
+              <span class="step-tile is-blue">1</span>
               <div class="step-body">
-                <h4>GitHub'da reponu Fork'la</h4>
-                <p>Stay-Awake reposunun sağ üstündeki <strong>Fork</strong> butonuna basarak kendi hesabına ekle.</p>
+                <div class="step-head">
+                  <h4>GitHub'da reponu Fork'la</h4>
+                  <span class="meta-pill">GitHub · 1 tık</span>
+                </div>
+                <p>Stay-Awake reposunun sağ üstündeki <strong>Fork</strong> butonuna basarak kendi hesabına ekle. İleride güncellemeleri <strong>Sync fork</strong> ile tek tıkla alabilirsin.</p>
               </div>
             </li>
 
-            <li class="setup-step">
-              <span class="step-badge">2</span>
+            <li class="setup-step accent-green">
+              <span class="step-tile is-green">2</span>
               <div class="step-body">
-                <h4>Cloudflare Dashboard'dan bağla ve yayınla</h4>
-                <p><code>dash.cloudflare.com</code> → <strong>Workers &amp; Pages</strong> → <strong>Import a repository</strong> ekranından kendi fork'ladığın <code>Stay-Awake</code> reposunu seçip <strong>Deploy</strong> de. D1 tabloları ilk çalışmada otomatik kurulur.</p>
+                <div class="step-head">
+                  <h4>Cloudflare Dashboard'dan bağla ve yayınla</h4>
+                  <span class="meta-pill">Cloudflare · 3 tık</span>
+                </div>
+                <p><code>dash.cloudflare.com</code> → <strong>Workers &amp; Pages</strong> → <strong>Import a repository</strong> ekranından kendi fork'ladığın <code>Stay-Awake</code> reposunu seçip <strong>Deploy</strong> de. D1 tabloları ilk açılışta otomatik kurulur.</p>
               </div>
             </li>
 
-            <li class="setup-step">
-              <span class="step-badge">3</span>
+            <li class="setup-step accent-purple">
+              <span class="step-tile is-purple">3</span>
               <div class="step-body">
-                <h4>Giriş anahtarını (ACCESS_KEY) ekle</h4>
-                <p>Worker ayarlarından <strong>Settings → Variables &amp; Secrets</strong> altına <strong>Secret</strong> olarak <code>ACCESS_KEY</code> ekle. Artık <code>workers.dev</code> adresinden paneline giriş yapabilirsin.</p>
+                <div class="step-head">
+                  <h4>Giriş anahtarını (ACCESS_KEY) ekle</h4>
+                  <span class="meta-pill">Secret · 2 tık</span>
+                </div>
+                <p>Worker ayarlarından <strong>Settings → Variables &amp; Secrets</strong> altına <strong>Secret</strong> olarak <code>ACCESS_KEY</code> ekle. Artık <code>workers.dev</code> adresinden paneline güvenle giriş yapabilirsin.</p>
               </div>
             </li>
           </ol>
+        </div>
+
+        <div class="about-cta">
+          <p>Hazır mısın? Panel sekmesine dönüp hedeflerini hemen test edebilirsin.</p>
+          <button type="button" class="btn btn-primary btn-pill" id="about-go-panel-btn">
+            <span>Panele Dön</span>
+          </button>
         </div>
       </section>
     </main>

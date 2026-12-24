@@ -380,6 +380,11 @@ function bindEvents() {
     setActiveTab("dashboard");
   });
 
+  document.getElementById("about-go-panel-btn").addEventListener("click", () => {
+    setActiveTab("dashboard");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       setActiveTab(btn.dataset.tab);
