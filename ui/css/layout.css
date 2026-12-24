@@ -19,7 +19,7 @@
   max-width: 400px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 28px;
   box-shadow: var(--shadow);
 }
@@ -33,7 +33,7 @@
 
 .lock-brand h1 {
   margin: 0;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -59,7 +59,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--accent-light);
+  background: var(--accent);
   margin-top: 6px;
   flex-shrink: 0;
 }
@@ -69,14 +69,14 @@
   top: 0;
   z-index: 30;
   background: var(--nav-bg);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
 
 .navbar-inner {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 13px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -86,13 +86,13 @@
 .navbar-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
 }
 
 .brand-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   background: none;
   border: none;
   padding: 0;
@@ -100,7 +100,7 @@
 }
 
 .brand-name {
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -108,31 +108,30 @@
 .nav-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .nav-tab {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 7px 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-tab:hover {
   color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
 
 .nav-tab.is-active {
-  background: linear-gradient(135deg, var(--accent), var(--accent-light));
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: var(--accent-glow);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
 }
 
 .navbar-actions {
@@ -143,21 +142,22 @@
 
 .nav-divider {
   width: 1px;
-  height: 22px;
+  height: 20px;
   background: var(--border);
-  margin: 0 4px;
+  margin: 0 2px;
 }
 
 .container {
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
-  padding: 26px 24px 60px;
+  padding: 24px 24px 56px;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .navbar-inner {
     flex-wrap: wrap;
     padding: 11px 14px;
+    gap: 10px;
   }
 
   .navbar-left {
@@ -181,5 +181,16 @@
 
   .container {
     padding: 18px 14px 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-name {
+    font-size: 15px;
+  }
+
+  .nav-tab {
+    padding: 5px 11px;
+    font-size: 12.5px;
   }
 }

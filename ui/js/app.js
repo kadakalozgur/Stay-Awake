@@ -452,6 +452,12 @@ function bindEvents() {
   chartWrapEl.addEventListener("focusout", handlePointTooltipLeave);
 
   window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener("resize", hideTooltip);
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-log-index]")) {
+      hideTooltip();
+    }
+  });
 
   document.querySelectorAll(".template-chip").forEach((chip) => {
     chip.addEventListener("click", () => {

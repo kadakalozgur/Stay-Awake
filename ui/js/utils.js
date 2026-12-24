@@ -49,12 +49,12 @@ function getTargetVisual(target, status) {
 
   const hint = `${target.name} ${target.url}`.toLowerCase();
   if (hint.includes("supabase") || hint.includes("db") || hint.includes("database") || hint.includes("rest/v1")) {
-    return { accent: "blue", tileTone: "blue", icon: ICONS.database };
+    return { accent: "up", tileTone: "neutral", icon: ICONS.database };
   }
   if (target.method === "HEAD" || hint.includes("blog") || hint.includes("site")) {
-    return { accent: "green", tileTone: "blue", icon: ICONS.globe };
+    return { accent: "up", tileTone: "neutral", icon: ICONS.globe };
   }
-  return { accent: "green", tileTone: "blue", icon: ICONS.cloud };
+  return { accent: "up", tileTone: "neutral", icon: ICONS.cloud };
 }
 
 function formatInterval(minutes) {

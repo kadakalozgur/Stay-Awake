@@ -184,7 +184,7 @@ function renderTargets() {
 
             <div class="target-actions">
               <div class="target-actions-left">
-                <button type="button" class="btn btn-primary btn-sm" data-action="test" data-id="${escapeHtml(target.id)}"${isTesting ? " disabled" : ""}>
+                <button type="button" class="btn btn-accent-soft btn-sm" data-action="test" data-id="${escapeHtml(target.id)}"${isTesting ? " disabled" : ""}>
                   ${isTesting ? '<span class="spinner" aria-hidden="true"></span><span>Test ediliyor...</span>' : `${ICONS.play}<span>Şimdi Test Et</span>`}
                 </button>
                 <button type="button" class="btn btn-ghost btn-sm" data-action="toggle" data-id="${escapeHtml(target.id)}">
@@ -289,8 +289,8 @@ function renderResponseChart(target) {
     <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Yanıt süresi çizgi grafiği">
       <defs>
         <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--accent-light)" stop-opacity="0.26"></stop>
-          <stop offset="100%" stop-color="var(--accent-light)" stop-opacity="0"></stop>
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.2"></stop>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"></stop>
         </linearGradient>
       </defs>
       ${gridParts.join("")}
