@@ -1,5 +1,5 @@
 .about-wrap {
-  max-width: 860px;
+  max-width: 880px;
   margin: 0 auto;
 }
 
@@ -7,8 +7,9 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px 26px;
+  padding: 26px 28px;
   margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
 }
 
 .about-hero h2 {
@@ -35,10 +36,10 @@
 .about-tags span {
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 4px 10px;
+  color: var(--accent-light);
+  background: var(--accent-soft);
+  border: 1px solid rgba(59, 130, 246, 0.24);
+  padding: 4px 11px;
   border-radius: 999px;
 }
 
@@ -63,15 +64,16 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 15px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
 .flow-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-light);
   font-weight: 650;
   font-size: 12.5px;
   display: inline-flex;
@@ -104,14 +106,15 @@
 .info-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .info-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
 }
 
 .info-card h4 {
@@ -132,7 +135,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .setup-step {
@@ -141,18 +144,19 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px 16px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
 }
 
 .step-badge {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-  font-weight: 600;
-  font-size: 12.5px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  color: var(--accent-light);
+  font-weight: 650;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -166,53 +170,15 @@
 }
 
 .step-body h4 {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0 0 4px;
+  font-size: 14.5px;
 }
 
 .step-body p {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--text-muted);
-  font-size: 12.5px;
-}
-
-.code-block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
-  margin-top: 8px;
-}
-
-.code-block code {
-  background: transparent;
-  border: none;
-  padding: 0;
-  font-size: 12.5px;
-  color: var(--text);
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
-.copy-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 12px;
-  color: var(--text-muted);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.copy-btn:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 @media (max-width: 900px) {
