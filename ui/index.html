@@ -257,6 +257,12 @@
               </svg>
               <input type="search" id="target-search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria" placeholder="İsim veya URL ara..." aria-label="Hedef ara">
             </div>
+            <select id="target-sort" class="sort-select" data-i18n-aria="sortAria" aria-label="Sıralama">
+              <option value="errors" data-i18n="sortErrors">Hatalılar üstte</option>
+              <option value="slowest" data-i18n="sortSlowest">En yavaş üstte</option>
+              <option value="name" data-i18n="sortName">İsme göre (A-Z)</option>
+              <option value="default" data-i18n="sortDefault">Varsayılan sıra</option>
+            </select>
             <button type="button" class="btn btn-secondary btn-sm" id="test-all-btn">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M13 2L4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2z"></path>

@@ -2,7 +2,8 @@ const STORAGE_KEYS = {
   targets: "stay_awake_targets",
   session: "stay_awake_session",
   theme: "stay_awake_theme",
-  lang: "stay_awake_lang"
+  lang: "stay_awake_lang",
+  sort: "stay_awake_sort"
 };
 
 const PRESET_MINUTES = [5, 10, 15, 30, 60, 360, 720, 1440];

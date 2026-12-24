@@ -2,6 +2,7 @@ const state = {
   targets: [],
   activeTab: "dashboard",
   filter: "all",
+  sort: "errors",
   search: "",
   selectedInterval: 15,
   testingIds: new Set(),
@@ -426,6 +427,12 @@ function bindEvents() {
     renderTargets();
   });
 
+  document.getElementById("target-sort").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    localStorage.setItem(STORAGE_KEYS.sort, state.sort);
+    renderTargets();
+  });
+
   const targetListEl = document.getElementById("target-list");
 
   targetListEl.addEventListener("click", (e) => {
@@ -555,6 +562,11 @@ function bindEvents() {
 async function init() {
   initTheme();
   initLang();
+  const savedSort = localStorage.getItem(STORAGE_KEYS.sort);
+  if (savedSort === "errors" || savedSort === "slowest" || savedSort === "name" || savedSort === "default") {
+    state.sort = savedSort;
+  }
+  document.getElementById("target-sort").value = state.sort;
   applyTranslations();
   bindEvents();
   const isUnlocked = await api.checkAuth();

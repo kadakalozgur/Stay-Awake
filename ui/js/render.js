@@ -74,7 +74,7 @@ function renderSummary() {
 
 function getFilteredTargets() {
   const query = state.search.trim().toLowerCase();
-  return state.targets.filter((target) => {
+  const filtered = state.targets.filter((target) => {
     const status = getTargetStatus(target);
     if (state.filter !== "all" && status !== state.filter) {
       return false;
@@ -84,6 +84,30 @@ function getFilteredTargets() {
     }
     return target.name.toLowerCase().includes(query) || target.url.toLowerCase().includes(query);
   });
+
+  if (state.sort === "default") {
+    return filtered;
+  }
+
+  const list = [...filtered];
+
+  if (state.sort === "errors") {
+    const rank = { down: 0, up: 1, paused: 2 };
+    list.sort((a, b) => rank[getTargetStatus(a)] - rank[getTargetStatus(b)]);
+  } else if (state.sort === "slowest") {
+    list.sort((a, b) => {
+      const lastA = a.logs[a.logs.length - 1];
+      const lastB = b.logs[b.logs.length - 1];
+      const msA = a.paused ? -2 : lastA ? lastA.durationMs : -1;
+      const msB = b.paused ? -2 : lastB ? lastB.durationMs : -1;
+      return msB - msA;
+    });
+  } else if (state.sort === "name") {
+    const locale = getLocale();
+    list.sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
+  }
+
+  return list;
 }
 
 function renderTargetBars(target) {
