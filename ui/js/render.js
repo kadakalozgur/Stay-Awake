@@ -35,31 +35,40 @@ function renderSummary() {
 
   document.getElementById("stat-total").textContent = String(total);
   document.getElementById("stat-total-sub").textContent =
-    pausedCount > 0 ? `${total - pausedCount} aktif, ${pausedCount} duraklatıldı` : `${total} aktif izleme`;
+    pausedCount > 0
+      ? t("statTotalWithPaused", { active: total - pausedCount, paused: pausedCount })
+      : t("statTotalActiveOnly", { total });
 
   document.getElementById("stat-up-count").textContent = String(upCount);
   document.getElementById("stat-down-count").textContent = String(downCount);
   document.getElementById("stat-health-sub").textContent =
-    downCount > 0 ? `${downCount} hedefte hata tespit edildi` : upCount > 0 ? "Tüm aktif hedefler ayakta" : "Aktif izleme yok";
+    downCount > 0
+      ? t("statHealthFailing", { count: downCount })
+      : upCount > 0
+        ? t("statHealthAllUp")
+        : t("statHealthNone");
 
   const avgMsEl = document.getElementById("stat-avg-ms");
   if (latestLatencies.length) {
     const avg = Math.round(latestLatencies.reduce((sum, val) => sum + val, 0) / latestLatencies.length);
     avgMsEl.textContent = `${avg} ms`;
-    document.getElementById("stat-avg-sub").textContent = `${latestLatencies.length} aktif hedefin son yanıtı`;
+    document.getElementById("stat-avg-sub").textContent = t("statAvgSub", { count: latestLatencies.length });
   } else {
     avgMsEl.textContent = "—";
-    document.getElementById("stat-avg-sub").textContent = "Henüz ölçüm yok";
+    document.getElementById("stat-avg-sub").textContent = t("statAvgEmpty");
   }
 
   const uptimeEl = document.getElementById("stat-uptime");
   if (checks24hTotal > 0) {
     const pct = (checks24hOk / checks24hTotal) * 100;
-    uptimeEl.textContent = `%${pct.toFixed(1)}`;
-    document.getElementById("stat-uptime-sub").textContent = `${checks24hOk} / ${checks24hTotal} başarılı kontrol`;
+    uptimeEl.textContent = formatPercent(pct);
+    document.getElementById("stat-uptime-sub").textContent = t("statUptimeSub", {
+      ok: checks24hOk,
+      total: checks24hTotal
+    });
   } else {
     uptimeEl.textContent = "—";
-    document.getElementById("stat-uptime-sub").textContent = "Henüz kontrol kaydı yok";
+    document.getElementById("stat-uptime-sub").textContent = t("statUptimeEmpty");
   }
 }
 
@@ -81,9 +90,10 @@ function renderTargetBars(target) {
   const recent = target.logs.slice(-24);
   const emptyCount = Math.max(0, 24 - recent.length);
   const parts = [];
+  const noRecordLabel = escapeHtml(t("noRecords"));
 
   for (let i = 0; i < emptyCount; i += 1) {
-    parts.push('<button type="button" class="status-bar is-empty" disabled aria-label="Kayıt yok"></button>');
+    parts.push(`<button type="button" class="status-bar is-empty" disabled aria-label="${noRecordLabel}"></button>`);
   }
 
   recent.forEach((entry, idx) => {
@@ -108,11 +118,11 @@ function renderTargets() {
     emptyEl.hidden = false;
     const hasAny = state.targets.length > 0;
     document.getElementById("empty-state-title").textContent = hasAny
-      ? "Bu filtreye uyan hedef yok"
-      : "Henüz izlenen bir hedef yok";
+      ? t("emptyFilteredTitle")
+      : t("emptyTitle");
     document.getElementById("empty-state-desc").textContent = hasAny
-      ? "Arama terimini veya durum filtresini değiştirerek diğer hedefleri görebilirsin."
-      : "Ücretsiz sunucularını veya veritabanlarını uyanık tutmak için ilk hedefini ekle.";
+      ? t("emptyFilteredDesc")
+      : t("emptyDesc");
     document.getElementById("empty-add-btn").hidden = hasAny;
     return;
   }
@@ -140,12 +150,12 @@ function renderTargets() {
         }
       }
 
-      const lastChecked = latest ? formatRelativeTime(latest.timestamp) : "Henüz test edilmedi";
+      const lastChecked = latest ? formatRelativeTime(latest.timestamp) : t("neverTested");
       const lastCheckedTitle = latest ? formatDateTime(latest.timestamp) : "";
-      const uptimeText = uptime === null ? "Kayıt yok" : `%${uptime.toFixed(1)} uptime`;
+      const uptimeText = uptime === null ? t("noRecords") : t("uptimeLabel", { pct: uptime.toFixed(1) });
       const headerPill =
         target.headers && target.headers.length
-          ? `<span class="meta-pill">${target.headers.length} header</span>`
+          ? `<span class="meta-pill">${escapeHtml(t("headerCount", { n: target.headers.length }))}</span>`
           : "";
 
       return `
@@ -156,7 +166,7 @@ function renderTargets() {
             <div class="target-top">
               <div class="target-info">
                 <div class="target-head">
-                  <span class="status-badge is-${status}">${getStatusLabel(status)}</span>
+                  <span class="status-badge is-${status}">${escapeHtml(getStatusLabel(status))}</span>
                   <h3 class="target-name">${escapeHtml(target.name)}</h3>
                 </div>
                 <a class="target-url" href="${escapeHtml(target.url)}" target="_blank" rel="noopener noreferrer">
@@ -176,7 +186,7 @@ function renderTargets() {
 
             <div class="target-bars-wrap">
               <div class="bars-caption">
-                <span>Son 24 kontrol</span>
+                <span>${escapeHtml(t("last24Checks"))}</span>
                 <span>${escapeHtml(uptimeText)}</span>
               </div>
               <div class="status-bars">${renderTargetBars(target)}</div>
@@ -185,21 +195,21 @@ function renderTargets() {
             <div class="target-actions">
               <div class="target-actions-left">
                 <button type="button" class="btn btn-accent-soft btn-sm" data-action="test" data-id="${escapeHtml(target.id)}"${isTesting ? " disabled" : ""}>
-                  ${isTesting ? '<span class="spinner" aria-hidden="true"></span><span>Test ediliyor...</span>' : `${ICONS.play}<span>Şimdi Test Et</span>`}
+                  ${isTesting ? `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(t("testing"))}</span>` : `${ICONS.play}<span>${escapeHtml(t("testNow"))}</span>`}
                 </button>
                 <button type="button" class="btn btn-ghost btn-sm" data-action="toggle" data-id="${escapeHtml(target.id)}">
-                  ${target.paused ? `${ICONS.play}<span>Başlat</span>` : `${ICONS.pause}<span>Duraklat</span>`}
+                  ${target.paused ? `${ICONS.play}<span>${escapeHtml(t("resume"))}</span>` : `${ICONS.pause}<span>${escapeHtml(t("pause"))}</span>`}
                 </button>
                 <button type="button" class="btn btn-ghost btn-sm" data-action="detail" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.doc}<span>Detay &amp; Loglar</span>
+                  ${ICONS.doc}<span>${escapeHtml(t("detailsLogs"))}</span>
                 </button>
               </div>
               <div class="target-actions-right">
                 <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.edit}<span>Düzenle</span>
+                  ${ICONS.edit}<span>${escapeHtml(t("edit"))}</span>
                 </button>
                 <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.trash}<span>Sil</span>
+                  ${ICONS.trash}<span>${escapeHtml(t("delete"))}</span>
                 </button>
               </div>
             </div>
@@ -215,7 +225,7 @@ function renderResponseChart(target) {
   const logs = target.logs.slice(-24);
 
   if (!logs.length) {
-    container.innerHTML = '<div class="chart-empty">Grafik için henüz kontrol kaydı bulunmuyor.</div>';
+    container.innerHTML = `<div class="chart-empty">${escapeHtml(t("chartEmpty"))}</div>`;
     return;
   }
 
@@ -286,7 +296,7 @@ function renderResponseChart(target) {
     .join("");
 
   container.innerHTML = `
-    <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Yanıt süresi çizgi grafiği">
+    <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(t("chartTitle"))}">
       <defs>
         <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.2"></stop>
@@ -325,8 +335,8 @@ function renderDetailModal(targetId) {
   const isTesting = state.testingIds.has(target.id);
   detailTestBtn.disabled = isTesting;
   detailTestBtn.innerHTML = isTesting
-    ? '<span class="spinner" aria-hidden="true"></span><span>Test ediliyor...</span>'
-    : `${ICONS.play}<span>Şimdi Test Et</span>`;
+    ? `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(t("testing"))}</span>`
+    : `${ICONS.play}<span>${escapeHtml(t("testNow"))}</span>`;
 
   const okLogs = target.logs.filter((l) => l.ok);
   if (okLogs.length) {
@@ -342,23 +352,23 @@ function renderDetailModal(targetId) {
   }
 
   const uptime = calculateUptimePercent(target.logs.slice(-24));
-  document.getElementById("detail-uptime").textContent = uptime === null ? "—" : `%${uptime.toFixed(1)}`;
+  document.getElementById("detail-uptime").textContent = uptime === null ? "—" : formatPercent(uptime);
   document.getElementById("detail-meta").textContent = `${target.method} · ${formatInterval(target.intervalMinutes)}`;
 
   renderResponseChart(target);
 
   const reversedLogs = [...target.logs].reverse();
-  document.getElementById("detail-log-count").textContent = `${reversedLogs.length} kayıt`;
+  document.getElementById("detail-log-count").textContent = t("logCount", { n: reversedLogs.length });
 
   const tbody = document.getElementById("detail-logs-body");
   if (!reversedLogs.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-soft);padding:20px;">Henüz kontrol kaydı yok.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-soft);padding:20px;">${escapeHtml(t("noLogsRow"))}</td></tr>`;
   } else {
     tbody.innerHTML = reversedLogs
       .map((entry) => {
         const badgeClass = entry.ok ? "is-up" : "is-down";
         const codeLabel = entry.ok ? `${entry.status} OK` : formatStatusCode(entry);
-        const msg = entry.error ? escapeHtml(entry.error) : "Başarılı";
+        const msg = entry.ok ? escapeHtml(t("logSuccess")) : escapeHtml(formatEntryError(entry));
         return `
           <tr>
             <td>${escapeHtml(formatDateTime(entry.timestamp))}</td>

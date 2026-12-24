@@ -1,14 +1,15 @@
 const STORAGE_KEYS = {
   targets: "stay_awake_targets",
   session: "stay_awake_session",
-  theme: "stay_awake_theme"
+  theme: "stay_awake_theme",
+  lang: "stay_awake_lang"
 };
 
 const PRESET_MINUTES = [5, 10, 15, 30, 60, 360, 720, 1440];
 
 const TEMPLATES = {
   azure: {
-    name: "Azure Free API",
+    name: { tr: "Azure Free API", en: "Azure Free API" },
     url: "https://uygulaman.azurewebsites.net/api/health",
     method: "GET",
     intervalMinutes: 15,
@@ -16,7 +17,7 @@ const TEMPLATES = {
     headers: [{ key: "x-health-key", value: "" }]
   },
   render: {
-    name: "Render Web Servisi",
+    name: { tr: "Render Web Servisi", en: "Render Web Service" },
     url: "https://servisin.onrender.com/health",
     method: "GET",
     intervalMinutes: 10,
@@ -24,7 +25,7 @@ const TEMPLATES = {
     headers: []
   },
   supabase: {
-    name: "Supabase Veritabanı",
+    name: { tr: "Supabase Veritabanı", en: "Supabase Database" },
     url: "https://proje-id.supabase.co/rest/v1/",
     method: "GET",
     intervalMinutes: 720,
@@ -32,7 +33,7 @@ const TEMPLATES = {
     headers: [{ key: "apikey", value: "" }]
   },
   site: {
-    name: "Web Sitesi",
+    name: { tr: "Web Sitesi", en: "Website" },
     url: "https://ornekalanadi.com",
     method: "HEAD",
     intervalMinutes: 5,
@@ -181,7 +182,7 @@ function simulateCheck(target) {
         ok: false,
         status: 0,
         durationMs: target.timeoutSeconds * 1000,
-        error: `Bağlantı zaman aşımına uğradı (${target.timeoutSeconds} sn)`
+        error: t("errTimeoutDetail", { sec: target.timeoutSeconds })
       };
     }
     const status = Math.random() < 0.6 ? 503 : 500;
@@ -214,10 +215,10 @@ const api = {
     await delay(180);
     const trimmed = String(accessKey || "").trim();
     if (!trimmed) {
-      throw new Error("Erişim anahtarı boş bırakılamaz.");
+      throw new Error(t("errKeyEmpty"));
     }
     if (trimmed.length < 3) {
-      throw new Error("Erişim anahtarı en az 3 karakter olmalıdır.");
+      throw new Error(t("errKeyShort"));
     }
     localStorage.setItem(STORAGE_KEYS.session, "unlocked");
     return { ok: true };
@@ -254,7 +255,7 @@ const api = {
     const targets = readStoredTargets();
     const index = targets.findIndex((item) => item.id === id);
     if (index === -1) {
-      throw new Error("Hedef bulunamadı.");
+      throw new Error(t("errNotFound"));
     }
     targets[index] = {
       ...targets[index],
@@ -279,7 +280,7 @@ const api = {
     const targets = readStoredTargets();
     const target = targets.find((item) => item.id === id);
     if (!target) {
-      throw new Error("Hedef bulunamadı.");
+      throw new Error(t("errNotFound"));
     }
     target.paused = !target.paused;
     writeStoredTargets(targets);
@@ -290,7 +291,7 @@ const api = {
     const targets = readStoredTargets();
     const target = targets.find((item) => item.id === id);
     if (!target) {
-      throw new Error("Hedef bulunamadı.");
+      throw new Error(t("errNotFound"));
     }
     await delay(420 + Math.floor(Math.random() * 380));
     const entry = simulateCheck(target);

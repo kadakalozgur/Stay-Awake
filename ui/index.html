@@ -14,7 +14,29 @@
 <body>
   <section id="lock-screen" class="lock-screen">
     <div class="lock-top-action">
-      <button type="button" class="nav-icon-btn" id="lock-theme-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" data-lang="tr" title="Türkçe" aria-label="Türkçe" aria-pressed="true">
+          <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+            <rect width="24" height="16" fill="#e30a17"></rect>
+            <circle cx="9.8" cy="8" r="4.1" fill="#ffffff"></circle>
+            <circle cx="11" cy="8" r="3.25" fill="#e30a17"></circle>
+            <polygon points="13.15,8 14.57,7.54 14.57,6.05 15.44,7.26 16.86,6.8 15.98,8 16.86,9.2 15.44,8.74 14.57,9.95 14.57,8.46" fill="#ffffff"></polygon>
+          </svg>
+          <span>TR</span>
+        </button>
+        <button type="button" class="lang-btn" data-lang="en" title="English" aria-label="English" aria-pressed="false">
+          <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+            <rect width="24" height="16" fill="#012169"></rect>
+            <path d="M0 0L24 16M24 0L0 16" stroke="#ffffff" stroke-width="3.2"></path>
+            <path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.3"></path>
+            <path d="M12 0V16M0 8H24" stroke="#ffffff" stroke-width="4.8"></path>
+            <path d="M12 0V16M0 8H24" stroke="#c8102e" stroke-width="2.7"></path>
+          </svg>
+          <span>EN</span>
+        </button>
+      </div>
+
+      <button type="button" class="nav-icon-btn" id="lock-theme-btn" data-i18n-title="themeToggle" data-i18n-aria="themeToggle" title="Tema Değiştir" aria-label="Tema Değiştir">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -32,16 +54,16 @@
             <path d="M2 12h4l3-8 4 16 3-8h6"></path>
           </svg>
         </span>
-        <h1>Stay-Awake</h1>
+        <h1 data-i18n="lockTitle">Stay-Awake</h1>
       </div>
-      <p class="lock-desc">Keep-Alive ve Uptime paneline erişmek için gizli erişim anahtarınızı girin.</p>
+      <p class="lock-desc" data-i18n="lockDesc">Keep-Alive ve Uptime paneline erişmek için gizli erişim anahtarınızı girin.</p>
 
       <form id="lock-form" novalidate>
         <div class="field">
-          <label for="access-key-input">Erişim Anahtarı (ACCESS_KEY)</label>
+          <label for="access-key-input" data-i18n="accessKeyLabel">Erişim Anahtarı (ACCESS_KEY)</label>
           <div class="input-with-action">
-            <input type="password" id="access-key-input" placeholder="Gizli anahtarınızı girin" autocomplete="current-password" required>
-            <button type="button" class="input-icon-btn" id="toggle-key-visibility" aria-label="Anahtarı göster veya gizle">
+            <input type="password" id="access-key-input" data-i18n-placeholder="accessKeyPlaceholder" placeholder="Gizli anahtarınızı girin" autocomplete="current-password" required>
+            <button type="button" class="input-icon-btn" id="toggle-key-visibility" data-i18n-aria="toggleKeyAria" aria-label="Anahtarı göster veya gizle">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
@@ -50,12 +72,12 @@
           </div>
           <p id="lock-error" class="form-error" hidden></p>
         </div>
-        <button type="submit" class="btn btn-primary btn-block" id="lock-submit-btn">Kilidi Aç</button>
+        <button type="submit" class="btn btn-primary btn-block" id="lock-submit-btn" data-i18n="unlockBtn">Kilidi Aç</button>
       </form>
 
       <div class="lock-hint">
         <span class="hint-dot" aria-hidden="true"></span>
-        <span>Önizleme modu: Şimdilik en az 3 karakterli herhangi bir anahtar ile giriş yapabilirsiniz.</span>
+        <span data-i18n="lockHint">Önizleme modu: Şimdilik en az 3 karakterli herhangi bir anahtar ile giriş yapabilirsiniz.</span>
       </div>
     </div>
   </section>
@@ -73,9 +95,9 @@
             <span class="brand-name">Stay-Awake</span>
           </button>
 
-          <nav class="nav-tabs" aria-label="Ana gezinme">
-            <button type="button" class="nav-tab is-active" data-tab="dashboard">Panel</button>
-            <button type="button" class="nav-tab" data-tab="about">Nasıl Çalışır?</button>
+          <nav class="nav-tabs" aria-label="Main navigation">
+            <button type="button" class="nav-tab is-active" data-tab="dashboard" data-i18n="navDashboard">Panel</button>
+            <button type="button" class="nav-tab" data-tab="about" data-i18n="navAbout">Nasıl Çalışır?</button>
           </nav>
         </div>
 
@@ -84,12 +106,34 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"></path>
             </svg>
-            <span>Yeni Hedef</span>
+            <span data-i18n="newTarget">Yeni Hedef</span>
           </button>
 
           <span class="nav-divider" aria-hidden="true"></span>
 
-          <button type="button" class="nav-icon-btn" id="theme-toggle-btn" title="Tema Değiştir" aria-label="Tema Değiştir">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn is-active" data-lang="tr" title="Türkçe" aria-label="Türkçe" aria-pressed="true">
+              <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#e30a17"></rect>
+                <circle cx="9.8" cy="8" r="4.1" fill="#ffffff"></circle>
+                <circle cx="11" cy="8" r="3.25" fill="#e30a17"></circle>
+                <polygon points="13.15,8 14.57,7.54 14.57,6.05 15.44,7.26 16.86,6.8 15.98,8 16.86,9.2 15.44,8.74 14.57,9.95 14.57,8.46" fill="#ffffff"></polygon>
+              </svg>
+              <span>TR</span>
+            </button>
+            <button type="button" class="lang-btn" data-lang="en" title="English" aria-label="English" aria-pressed="false">
+              <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true">
+                <rect width="24" height="16" fill="#012169"></rect>
+                <path d="M0 0L24 16M24 0L0 16" stroke="#ffffff" stroke-width="3.2"></path>
+                <path d="M0 0L24 16M24 0L0 16" stroke="#c8102e" stroke-width="1.3"></path>
+                <path d="M12 0V16M0 8H24" stroke="#ffffff" stroke-width="4.8"></path>
+                <path d="M12 0V16M0 8H24" stroke="#c8102e" stroke-width="2.7"></path>
+              </svg>
+              <span>EN</span>
+            </button>
+          </div>
+
+          <button type="button" class="nav-icon-btn" id="theme-toggle-btn" data-i18n-title="themeToggle" data-i18n-aria="themeToggle" title="Tema Değiştir" aria-label="Tema Değiştir">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -99,7 +143,7 @@
             </svg>
           </button>
 
-          <button type="button" class="nav-icon-btn" id="lock-app-btn" title="Kilitle / Çıkış Yap" aria-label="Kilitle ve Çıkış Yap">
+          <button type="button" class="nav-icon-btn" id="lock-app-btn" data-i18n-title="lockAppTitle" data-i18n-aria="lockAppTitle" title="Kilitle / Çıkış Yap" aria-label="Kilitle / Çıkış Yap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -121,7 +165,7 @@
               </svg>
             </div>
             <div class="summary-content">
-              <span class="summary-label">Toplam Hedef</span>
+              <span class="summary-label" data-i18n="statTotalLabel">Toplam Hedef</span>
               <strong class="summary-value" id="stat-total">0</strong>
               <span class="summary-sub" id="stat-total-sub">0 aktif izleme</span>
             </div>
@@ -134,7 +178,7 @@
               </svg>
             </div>
             <div class="summary-content">
-              <span class="summary-label">Aktif / Hatalı</span>
+              <span class="summary-label" data-i18n="statHealthLabel">Aktif / Hatalı</span>
               <strong class="summary-value">
                 <span class="text-up" id="stat-up-count">0</span>
                 <span class="summary-sep">/</span>
@@ -152,7 +196,7 @@
               </svg>
             </div>
             <div class="summary-content">
-              <span class="summary-label">Ortalama Yanıt Süresi</span>
+              <span class="summary-label" data-i18n="statAvgLabel">Ortalama Yanıt Süresi</span>
               <strong class="summary-value" id="stat-avg-ms">—</strong>
               <span class="summary-sub" id="stat-avg-sub">Son başarılı kontroller</span>
             </div>
@@ -167,7 +211,7 @@
               </svg>
             </div>
             <div class="summary-content">
-              <span class="summary-label">Son 24 Saat Uptime</span>
+              <span class="summary-label" data-i18n="statUptimeLabel">Son 24 Saat Uptime</span>
               <strong class="summary-value" id="stat-uptime">—</strong>
               <span class="summary-sub" id="stat-uptime-sub">Genel erişilebilirlik</span>
             </div>
@@ -176,7 +220,7 @@
 
         <div class="section-toolbar">
           <div class="toolbar-left">
-            <h2 class="section-title">
+            <h2 class="section-title toolbar-heading">
               <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="8" y1="6" x2="21" y2="6"></line>
                 <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -185,13 +229,13 @@
                 <circle cx="3.5" cy="12" r="1"></circle>
                 <circle cx="3.5" cy="18" r="1"></circle>
               </svg>
-              <span>İzlenen Hedefler</span>
+              <span data-i18n="monitoredTargets">İzlenen Hedefler</span>
             </h2>
-            <div class="filter-pills" role="tablist" aria-label="Durum filtresi">
-              <button type="button" class="filter-pill is-active" data-filter="all">Tümü</button>
-              <button type="button" class="filter-pill" data-filter="up">Aktif</button>
-              <button type="button" class="filter-pill" data-filter="down">Hatalı</button>
-              <button type="button" class="filter-pill" data-filter="paused">Duraklatıldı</button>
+            <div class="filter-pills" role="tablist" aria-label="Status filter">
+              <button type="button" class="filter-pill is-active" data-filter="all" data-i18n="filterAll">Tümü</button>
+              <button type="button" class="filter-pill" data-filter="up" data-i18n="filterUp">Aktif</button>
+              <button type="button" class="filter-pill" data-filter="down" data-i18n="filterDown">Hatalı</button>
+              <button type="button" class="filter-pill" data-filter="paused" data-i18n="filterPaused">Duraklatıldı</button>
             </div>
           </div>
 
@@ -201,13 +245,13 @@
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="M21 21l-4.35-4.35"></path>
               </svg>
-              <input type="search" id="target-search" placeholder="İsim veya URL ara..." aria-label="Hedef ara">
+              <input type="search" id="target-search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria" placeholder="İsim veya URL ara..." aria-label="Hedef ara">
             </div>
             <button type="button" class="btn btn-secondary btn-sm" id="test-all-btn">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M13 2L4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2z"></path>
               </svg>
-              <span>Tümünü Test Et</span>
+              <span data-i18n="testAll">Tümünü Test Et</span>
             </button>
           </div>
         </div>
@@ -220,9 +264,9 @@
               <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
             </svg>
           </div>
-          <h3 id="empty-state-title">Henüz izlenen bir hedef yok</h3>
-          <p id="empty-state-desc">Ücretsiz sunucularını veya veritabanlarını uyanık tutmak için ilk hedefini ekle.</p>
-          <button type="button" class="btn btn-primary btn-sm" id="empty-add-btn">Yeni Hedef Ekle</button>
+          <h3 id="empty-state-title" data-i18n="emptyTitle">Henüz izlenen bir hedef yok</h3>
+          <p id="empty-state-desc" data-i18n="emptyDesc">Ücretsiz sunucularını veya veritabanlarını uyanık tutmak için ilk hedefini ekle.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="empty-add-btn" data-i18n="emptyAddBtn">Yeni Hedef Ekle</button>
         </div>
       </section>
 
@@ -235,16 +279,16 @@
           </div>
 
           <div class="about-hero-body">
-            <h2>Sunucuların uyumasın, veritabanların duraklamasın</h2>
-            <p>
+            <h2 data-i18n="aboutHeroTitle">Sunucuların uyumasın, veritabanların duraklamasın</h2>
+            <p data-i18n="aboutHeroDesc">
               Azure Free ve Render gibi ücretsiz sunucular kısa süre ziyaretçi gelmeyince uykuya geçer;
               Supabase gibi veritabanları 7 gün işlem görmezse duraklar.
               Stay-Awake, belirlediğin aralıklarla hafif istekler göndererek servislerini 7/24 canlı tutar.
             </p>
             <div class="about-tags">
-              <span class="about-tag">Program indirme yok</span>
-              <span class="about-tag">PC açık kalmaz</span>
-              <span class="about-tag">Ücretsiz Cloudflare Workers</span>
+              <span class="about-tag" data-i18n="aboutTag1">Program indirme yok</span>
+              <span class="about-tag" data-i18n="aboutTag2">PC açık kalmaz</span>
+              <span class="about-tag" data-i18n="aboutTag3">Ücretsiz Cloudflare Workers</span>
             </div>
           </div>
         </div>
@@ -255,7 +299,7 @@
               <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
               </svg>
-              <span>Arka Planda Nasıl Çalışır?</span>
+              <span data-i18n="aboutFlowHeading">Arka Planda Nasıl Çalışır?</span>
             </h3>
           </div>
 
@@ -270,8 +314,8 @@
                 </div>
                 <span class="flow-badge">01</span>
               </div>
-              <h4>Zamanlayıcı açılır</h4>
-              <p>Cloudflare Cron 7/24 arka planda devreye girer.</p>
+              <h4 data-i18n="aboutFlow1Title">Zamanlayıcı açılır</h4>
+              <p data-i18n="aboutFlow1Desc">Cloudflare Cron 7/24 arka planda devreye girer.</p>
             </article>
 
             <div class="flow-arrow" aria-hidden="true">
@@ -289,8 +333,8 @@
                 </div>
                 <span class="flow-badge">02</span>
               </div>
-              <h4>Kısa istek atılır</h4>
-              <p>Sırası gelen adreslere hafif bir HTTP yoklaması gider.</p>
+              <h4 data-i18n="aboutFlow2Title">Kısa istek atılır</h4>
+              <p data-i18n="aboutFlow2Desc">Sırası gelen adreslere hafif bir HTTP yoklaması gider.</p>
             </article>
 
             <div class="flow-arrow" aria-hidden="true">
@@ -308,8 +352,8 @@
                 </div>
                 <span class="flow-badge">03</span>
               </div>
-              <h4>Servis uyanık kalır</h4>
-              <p>Sunucu uyumaz, 7 günlük veritabanı sayacı sıfırlanır.</p>
+              <h4 data-i18n="aboutFlow3Title">Servis uyanık kalır</h4>
+              <p data-i18n="aboutFlow3Desc">Sunucu uyumaz, 7 günlük veritabanı sayacı sıfırlanır.</p>
             </article>
 
             <div class="flow-arrow" aria-hidden="true">
@@ -329,8 +373,8 @@
                 </div>
                 <span class="flow-badge">04</span>
               </div>
-              <h4>Hız kaydedilir</h4>
-              <p>Yanıt süresi kendi D1 veritabanına ve grafiklere işlenir.</p>
+              <h4 data-i18n="aboutFlow4Title">Hız kaydedilir</h4>
+              <p data-i18n="aboutFlow4Desc">Yanıt süresi kendi D1 veritabanına ve grafiklere işlenir.</p>
             </article>
           </div>
         </div>
@@ -341,7 +385,7 @@
               <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               </svg>
-              <span>Neden Güvenli?</span>
+              <span data-i18n="aboutSecHeading">Neden Güvenli?</span>
             </h3>
           </div>
 
@@ -353,8 +397,8 @@
                 </svg>
               </div>
               <div>
-                <h4>Kendi hesabında çalışır</h4>
-                <p>Ortak sunucu yok. Reponu fork'layıp kendi Cloudflare hesabına kurarsın; trafik yalnızca sana aittir.</p>
+                <h4 data-i18n="aboutSec1Title">Kendi hesabında çalışır</h4>
+                <p data-i18n="aboutSec1Desc">Ortak sunucu yok. Reponu fork'layıp kendi Cloudflare hesabına kurarsın; trafik yalnızca sana aittir.</p>
               </div>
             </article>
 
@@ -366,8 +410,8 @@
                 </svg>
               </div>
               <div>
-                <h4>Anahtar olmadan açılmaz</h4>
-                <p>Linki bilinse bile <code>ACCESS_KEY</code> girmeden panele ve hiçbir veriye erişilemez.</p>
+                <h4 data-i18n="aboutSec2Title">Anahtar olmadan açılmaz</h4>
+                <p data-i18n-html="aboutSec2Desc">Linki bilinse bile <code>ACCESS_KEY</code> girmeden panele ve hiçbir veriye erişilemez.</p>
               </div>
             </article>
 
@@ -378,8 +422,8 @@
                 </svg>
               </div>
               <div>
-                <h4>Sırlar GitHub'a gitmez</h4>
-                <p>Erişim anahtarı koda yazılmaz; yalnızca Cloudflare Secrets kasasında şifreli saklanır.</p>
+                <h4 data-i18n="aboutSec3Title">Sırlar GitHub'a gitmez</h4>
+                <p data-i18n="aboutSec3Desc">Erişim anahtarı koda yazılmaz; yalnızca Cloudflare Secrets kasasında şifreli saklanır.</p>
               </div>
             </article>
           </div>
@@ -393,9 +437,9 @@
                 <polyline points="2 12 12 17 22 12"></polyline>
                 <polyline points="2 17 12 22 22 17"></polyline>
               </svg>
-              <span>3 Adımda Kendi Hesabına Kur</span>
+              <span data-i18n="aboutSetupHeading">3 Adımda Kendi Hesabına Kur</span>
             </h3>
-            <span class="meta-pill">Terminal gerekmez</span>
+            <span class="meta-pill" data-i18n="aboutNoTerminal">Terminal gerekmez</span>
           </div>
 
           <ol class="setup-steps">
@@ -403,10 +447,10 @@
               <span class="step-tile">1</span>
               <div class="step-body">
                 <div class="step-head">
-                  <h4>GitHub'da reponu Fork'la</h4>
-                  <span class="meta-pill">GitHub · 1 tık</span>
+                  <h4 data-i18n="aboutStep1Title">GitHub'da reponu Fork'la</h4>
+                  <span class="meta-pill" data-i18n="aboutStep1Pill">GitHub · 1 tık</span>
                 </div>
-                <p>Stay-Awake reposunun sağ üstündeki <strong>Fork</strong> butonuna basarak kendi hesabına ekle. İleride güncellemeleri <strong>Sync fork</strong> ile tek tıkla alabilirsin.</p>
+                <p data-i18n-html="aboutStep1Desc">Stay-Awake reposunun sağ üstündeki <strong>Fork</strong> butonuna basarak kendi hesabına ekle. İleride güncellemeleri <strong>Sync fork</strong> ile tek tıkla alabilirsin.</p>
               </div>
             </li>
 
@@ -414,10 +458,10 @@
               <span class="step-tile tone-amber">2</span>
               <div class="step-body">
                 <div class="step-head">
-                  <h4>Cloudflare Dashboard'dan bağla ve yayınla</h4>
-                  <span class="meta-pill">Cloudflare · 3 tık</span>
+                  <h4 data-i18n="aboutStep2Title">Cloudflare Dashboard'dan bağla ve yayınla</h4>
+                  <span class="meta-pill" data-i18n="aboutStep2Pill">Cloudflare · 3 tık</span>
                 </div>
-                <p><code>dash.cloudflare.com</code> → <strong>Workers &amp; Pages</strong> → <strong>Import a repository</strong> ekranından kendi fork'ladığın <code>Stay-Awake</code> reposunu seçip <strong>Deploy</strong> de. D1 tabloları ilk açılışta otomatik kurulur.</p>
+                <p data-i18n-html="aboutStep2Desc"><code>dash.cloudflare.com</code> → <strong>Workers &amp; Pages</strong> → <strong>Import a repository</strong> ekranından kendi fork'ladığın <code>Stay-Awake</code> reposunu seçip <strong>Deploy</strong> de. D1 tabloları ilk açılışta otomatik kurulur.</p>
               </div>
             </li>
 
@@ -425,19 +469,19 @@
               <span class="step-tile tone-green">3</span>
               <div class="step-body">
                 <div class="step-head">
-                  <h4>Giriş anahtarını (ACCESS_KEY) ekle</h4>
-                  <span class="meta-pill">Secret · 2 tık</span>
+                  <h4 data-i18n="aboutStep3Title">Giriş anahtarını (ACCESS_KEY) ekle</h4>
+                  <span class="meta-pill" data-i18n="aboutStep3Pill">Secret · 2 tık</span>
                 </div>
-                <p>Worker ayarlarından <strong>Settings → Variables &amp; Secrets</strong> altına <strong>Secret</strong> olarak <code>ACCESS_KEY</code> ekle. Artık <code>workers.dev</code> adresinden paneline güvenle giriş yapabilirsin.</p>
+                <p data-i18n-html="aboutStep3Desc">Worker ayarlarından <strong>Settings → Variables &amp; Secrets</strong> altına <strong>Secret</strong> olarak <code>ACCESS_KEY</code> ekle. Artık <code>workers.dev</code> adresinden paneline güvenle giriş yapabilirsin.</p>
               </div>
             </li>
           </ol>
         </div>
 
         <div class="about-cta">
-          <p>Hazır mısın? Panel sekmesine dönüp hedeflerini hemen test edebilirsin.</p>
-          <button type="button" class="btn btn-primary btn-pill" id="about-go-panel-btn">
-            <span>Panele Dön</span>
+          <p data-i18n="aboutCtaText">Hazır mısın? Panel sekmesine dönüp hedeflerini hemen test edebilirsin.</p>
+          <button type="button" class="btn btn-primary btn-pill about-cta-btn" id="about-go-panel-btn">
+            <span data-i18n="aboutCtaBtn">Panele Dön</span>
           </button>
         </div>
       </section>
@@ -447,8 +491,8 @@
   <div id="target-modal" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="target-modal-title">
       <div class="modal-header">
-        <h3 id="target-modal-title">Yeni Hedef Ekle</h3>
-        <button type="button" class="icon-btn modal-close-btn" data-close-modal="target-modal" aria-label="Kapat">
+        <h3 id="target-modal-title" data-i18n="modalAddTitle">Yeni Hedef Ekle</h3>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="target-modal" data-i18n-aria="closeAria" aria-label="Kapat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12"></path>
           </svg>
@@ -460,27 +504,27 @@
           <input type="hidden" id="target-id">
 
           <div class="template-section" id="template-section">
-            <span class="field-caption">Hızlı Şablonlar</span>
+            <span class="field-caption" data-i18n="quickTemplates">Hızlı Şablonlar</span>
             <div class="template-grid">
-              <button type="button" class="template-chip" data-template="azure">Azure Free API · 15 dk</button>
-              <button type="button" class="template-chip" data-template="render">Render Servis · 10 dk</button>
-              <button type="button" class="template-chip" data-template="supabase">Supabase DB · 12 sa</button>
-              <button type="button" class="template-chip" data-template="site">Web Sitesi · 5 dk</button>
+              <button type="button" class="template-chip" data-template="azure" data-i18n="tplAzure">Azure Free API · 15 dk</button>
+              <button type="button" class="template-chip" data-template="render" data-i18n="tplRender">Render Servis · 10 dk</button>
+              <button type="button" class="template-chip" data-template="supabase" data-i18n="tplSupabase">Supabase DB · 12 sa</button>
+              <button type="button" class="template-chip" data-template="site" data-i18n="tplSite">Web Sitesi · 5 dk</button>
             </div>
           </div>
 
           <div class="field">
-            <label for="target-name">Hedef Adı</label>
-            <input type="text" id="target-name" placeholder="Örn: Portföy API (Azure F1)" maxlength="80" required>
+            <label for="target-name" data-i18n="fieldName">Hedef Adı</label>
+            <input type="text" id="target-name" data-i18n-placeholder="fieldNamePlaceholder" placeholder="Örn: Portföy API (Azure F1)" maxlength="80" required>
           </div>
 
           <div class="field">
-            <label for="target-url">Hedef URL</label>
-            <input type="url" id="target-url" placeholder="https://ornek-servis.azurewebsites.net/health" required>
+            <label for="target-url" data-i18n="fieldUrl">Hedef URL</label>
+            <input type="url" id="target-url" data-i18n-placeholder="fieldUrlPlaceholder" placeholder="https://ornek-servis.azurewebsites.net/health" required>
           </div>
 
           <div class="field">
-            <label for="target-method">HTTP Metodu</label>
+            <label for="target-method" data-i18n="fieldMethod">HTTP Metodu</label>
             <select id="target-method">
               <option value="GET">GET</option>
               <option value="HEAD">HEAD</option>
@@ -489,38 +533,38 @@
           </div>
 
           <div class="field">
-            <label>Kontrol Sıklığı</label>
+            <label data-i18n="fieldInterval">Kontrol Sıklığı</label>
             <div class="interval-grid" id="interval-presets">
-              <button type="button" class="interval-btn" data-minutes="5">5 dk</button>
-              <button type="button" class="interval-btn" data-minutes="10">10 dk</button>
-              <button type="button" class="interval-btn is-selected" data-minutes="15">15 dk</button>
-              <button type="button" class="interval-btn" data-minutes="30">30 dk</button>
-              <button type="button" class="interval-btn" data-minutes="60">1 sa</button>
-              <button type="button" class="interval-btn" data-minutes="360">6 sa</button>
-              <button type="button" class="interval-btn" data-minutes="720">12 sa</button>
-              <button type="button" class="interval-btn" data-minutes="1440">24 sa</button>
-              <button type="button" class="interval-btn" data-minutes="custom">Özel</button>
+              <button type="button" class="interval-btn" data-minutes="5" data-i18n="interval5">5 dk</button>
+              <button type="button" class="interval-btn" data-minutes="10" data-i18n="interval10">10 dk</button>
+              <button type="button" class="interval-btn is-selected" data-minutes="15" data-i18n="interval15">15 dk</button>
+              <button type="button" class="interval-btn" data-minutes="30" data-i18n="interval30">30 dk</button>
+              <button type="button" class="interval-btn" data-minutes="60" data-i18n="interval60">1 sa</button>
+              <button type="button" class="interval-btn" data-minutes="360" data-i18n="interval360">6 sa</button>
+              <button type="button" class="interval-btn" data-minutes="720" data-i18n="interval720">12 sa</button>
+              <button type="button" class="interval-btn" data-minutes="1440" data-i18n="interval1440">24 sa</button>
+              <button type="button" class="interval-btn" data-minutes="custom" data-i18n="intervalCustom">Özel</button>
             </div>
             <div class="custom-interval-wrap" id="custom-interval-wrap" hidden>
-              <input type="number" id="target-custom-interval" min="1" max="10080" placeholder="Dakika girin (örn. 45)">
-              <span class="input-unit">dakika</span>
+              <input type="number" id="target-custom-interval" min="1" max="10080" data-i18n-placeholder="customIntervalPlaceholder" placeholder="Dakika girin (örn. 45)">
+              <span class="input-unit" data-i18n="customIntervalUnit">dakika</span>
             </div>
           </div>
 
           <details class="advanced-box" id="advanced-details">
-            <summary>Gelişmiş Ayarlar</summary>
+            <summary data-i18n="advancedSettings">Gelişmiş Ayarlar</summary>
             <div class="advanced-content">
               <div class="field">
                 <div class="field-header">
-                  <label>Özel Header'lar</label>
-                  <button type="button" class="btn-link" id="add-header-btn">+ Header Ekle</button>
+                  <label data-i18n="customHeaders">Özel Header'lar</label>
+                  <button type="button" class="btn-link" id="add-header-btn" data-i18n="addHeader">+ Header Ekle</button>
                 </div>
                 <div id="headers-container" class="headers-list"></div>
-                <p class="field-help">Örn: <code>x-health-key</code> veya Supabase için <code>apikey</code> başlığı ekleyebilirsiniz.</p>
+                <p class="field-help" data-i18n-html="headerHelp">Örn: <code>x-health-key</code> veya Supabase için <code>apikey</code> başlığı ekleyebilirsiniz.</p>
               </div>
 
               <div class="field">
-                <label for="target-timeout">Zaman Aşımı (sn)</label>
+                <label for="target-timeout" data-i18n="fieldTimeout">Zaman Aşımı (sn)</label>
                 <input type="number" id="target-timeout" min="3" max="60" value="10">
               </div>
             </div>
@@ -530,8 +574,8 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="target-modal">İptal</button>
-          <button type="submit" class="btn btn-primary" id="target-save-btn">Kaydet</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="target-modal" data-i18n="cancel">İptal</button>
+          <button type="submit" class="btn btn-primary" id="target-save-btn" data-i18n="save">Kaydet</button>
         </div>
       </form>
     </div>
@@ -548,8 +592,8 @@
           <a id="detail-url" class="detail-url" href="#" target="_blank" rel="noopener noreferrer"></a>
         </div>
         <div class="detail-header-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="detail-test-btn">Şimdi Test Et</button>
-          <button type="button" class="icon-btn modal-close-btn" data-close-modal="detail-modal" aria-label="Kapat">
+          <button type="button" class="btn btn-accent-soft btn-sm" id="detail-test-btn" data-i18n="testNow">Şimdi Test Et</button>
+          <button type="button" class="icon-btn modal-close-btn" data-close-modal="detail-modal" data-i18n-aria="closeAria" aria-label="Kapat">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12"></path>
             </svg>
@@ -560,29 +604,29 @@
       <div class="modal-body">
         <div class="detail-stats">
           <div class="detail-stat">
-            <span>Ortalama Süre</span>
+            <span data-i18n="detailAvg">Ortalama Süre</span>
             <strong id="detail-avg-ms">—</strong>
           </div>
           <div class="detail-stat">
-            <span>En Hızlı / En Yavaş</span>
+            <span data-i18n="detailMinMax">En Hızlı / En Yavaş</span>
             <strong id="detail-minmax-ms">—</strong>
           </div>
           <div class="detail-stat">
-            <span>Son 24 Kontrol</span>
+            <span data-i18n="detailLast24">Son 24 Kontrol</span>
             <strong id="detail-uptime">—</strong>
           </div>
           <div class="detail-stat">
-            <span>Metot / Sıklık</span>
+            <span data-i18n="detailMeta">Metot / Sıklık</span>
             <strong id="detail-meta">—</strong>
           </div>
         </div>
 
         <div class="chart-card">
           <div class="chart-header">
-            <h4>Yanıt Süresi Grafiği (ms)</h4>
+            <h4 data-i18n="chartTitle">Yanıt Süresi Grafiği (ms)</h4>
             <div class="chart-legend">
-              <span><i class="legend-dot is-up"></i> Başarılı</span>
-              <span><i class="legend-dot is-down"></i> Hatalı</span>
+              <span><i class="legend-dot is-up"></i> <span data-i18n="chartOk">Başarılı</span></span>
+              <span><i class="legend-dot is-down"></i> <span data-i18n="chartFail">Hatalı</span></span>
             </div>
           </div>
           <div id="response-chart" class="response-chart"></div>
@@ -590,17 +634,17 @@
 
         <div class="logs-section">
           <div class="logs-header">
-            <h4>Son Kontroller</h4>
+            <h4 data-i18n="recentChecks">Son Kontroller</h4>
             <span class="meta-pill" id="detail-log-count">0 kayıt</span>
           </div>
           <div class="table-wrap">
             <table class="logs-table">
               <thead>
                 <tr>
-                  <th>Saat</th>
-                  <th>HTTP Durum</th>
-                  <th>Süre</th>
-                  <th>Mesaj / Hata</th>
+                  <th data-i18n="colTime">Saat</th>
+                  <th data-i18n="colStatus">HTTP Durum</th>
+                  <th data-i18n="colLatency">Süre</th>
+                  <th data-i18n="colMessage">Mesaj / Hata</th>
                 </tr>
               </thead>
               <tbody id="detail-logs-body"></tbody>
@@ -614,8 +658,8 @@
   <div id="confirm-modal" class="modal-backdrop" hidden>
     <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="modal-header">
-        <h3 id="confirm-title">Hedefi Sil</h3>
-        <button type="button" class="icon-btn modal-close-btn" data-close-modal="confirm-modal" aria-label="Kapat">
+        <h3 id="confirm-title" data-i18n="confirmDeleteTitle">Hedefi Sil</h3>
+        <button type="button" class="icon-btn modal-close-btn" data-close-modal="confirm-modal" data-i18n-aria="closeAria" aria-label="Kapat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6L6 18M6 6l12 12"></path>
           </svg>
@@ -625,8 +669,8 @@
         <p id="confirm-message" class="confirm-text"></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Vazgeç</button>
-        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Evet, Sil</button>
+        <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal" data-i18n="confirmCancel">Vazgeç</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn" data-i18n="confirmDeleteBtn">Evet, Sil</button>
       </div>
     </div>
   </div>
@@ -635,6 +679,7 @@
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script src="js/api.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/render.js"></script>
   <script src="js/app.js"></script>

@@ -73,9 +73,9 @@ function addHeaderRow(key = "", value = "") {
   const row = document.createElement("div");
   row.className = "header-row";
   row.innerHTML = `
-    <input type="text" class="header-key" placeholder="Header adı (örn. apikey)" value="${escapeHtml(key)}">
-    <input type="text" class="header-val" placeholder="Değer" value="${escapeHtml(value)}">
-    <button type="button" class="header-remove-btn" aria-label="Header satırını sil">&times;</button>
+    <input type="text" class="header-key" placeholder="${escapeHtml(t("headerKeyPlaceholder"))}" value="${escapeHtml(key)}">
+    <input type="text" class="header-val" placeholder="${escapeHtml(t("headerValPlaceholder"))}" value="${escapeHtml(value)}">
+    <button type="button" class="header-remove-btn" aria-label="Remove header">&times;</button>
   `;
   row.querySelector(".header-remove-btn").addEventListener("click", () => {
     row.remove();
@@ -118,8 +118,8 @@ function openTargetModal(target) {
   headersContainer.innerHTML = "";
 
   if (target) {
-    document.getElementById("target-modal-title").textContent = "Hedefi Düzenle";
-    document.getElementById("target-save-btn").textContent = "Değişiklikleri Kaydet";
+    document.getElementById("target-modal-title").textContent = t("modalEditTitle");
+    document.getElementById("target-save-btn").textContent = t("modalEditSave");
     document.getElementById("template-section").hidden = true;
     document.getElementById("target-id").value = target.id;
     document.getElementById("target-name").value = target.name;
@@ -132,8 +132,8 @@ function openTargetModal(target) {
     headers.forEach((h) => addHeaderRow(h.key, h.value));
     advancedDetails.open = headers.length > 0 || target.timeoutSeconds !== 10;
   } else {
-    document.getElementById("target-modal-title").textContent = "Yeni Hedef Ekle";
-    document.getElementById("target-save-btn").textContent = "Hedefi Ekle";
+    document.getElementById("target-modal-title").textContent = t("modalAddTitle");
+    document.getElementById("target-save-btn").textContent = t("modalAddSave");
     document.getElementById("template-section").hidden = false;
     document.getElementById("target-id").value = "";
     document.getElementById("target-method").value = "GET";
@@ -150,7 +150,8 @@ function applyTemplate(key) {
   const tpl = TEMPLATES[key];
   if (!tpl) return;
 
-  document.getElementById("target-name").value = tpl.name;
+  const tplName = typeof tpl.name === "object" ? tpl.name[getLang()] || tpl.name.tr : tpl.name;
+  document.getElementById("target-name").value = tplName;
   document.getElementById("target-url").value = tpl.url;
   document.getElementById("target-method").value = tpl.method;
   document.getElementById("target-timeout").value = String(tpl.timeoutSeconds);
@@ -169,17 +170,17 @@ function collectTargetFormData() {
   const timeoutSeconds = Number(document.getElementById("target-timeout").value);
 
   if (!name) {
-    throw new Error("Lütfen hedef için bir isim girin.");
+    throw new Error(t("errNameRequired"));
   }
 
   let parsedUrl;
   try {
     parsedUrl = new URL(url);
   } catch {
-    throw new Error("Geçerli bir URL girin (https://... ile başlamalı).");
+    throw new Error(t("errUrlInvalid"));
   }
   if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new Error("URL yalnızca http:// veya https:// protokolünü kullanabilir.");
+    throw new Error(t("errUrlProtocol"));
   }
 
   let intervalMinutes = state.selectedInterval;
@@ -187,11 +188,11 @@ function collectTargetFormData() {
     intervalMinutes = Number(document.getElementById("target-custom-interval").value);
   }
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 1 || intervalMinutes > 10080) {
-    throw new Error("Kontrol sıklığı 1 ile 10080 dakika arasında tam sayı olmalıdır.");
+    throw new Error(t("errIntervalRange"));
   }
 
   if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 3 || timeoutSeconds > 60) {
-    throw new Error("Zaman aşımı süresi 3 ile 60 saniye arasında olmalıdır.");
+    throw new Error(t("errTimeoutRange"));
   }
 
   const headers = [];
@@ -202,7 +203,7 @@ function collectTargetFormData() {
       return;
     }
     if (!key) {
-      throw new Error("Değer girilen özel header için bir başlık adı belirtin.");
+      throw new Error(t("errHeaderKeyMissing"));
     }
     headers.push({ key, value });
   });
@@ -230,10 +231,10 @@ async function handleRunTest(targetId) {
     if (entry.ok) {
       showToast(`${target.name}: HTTP ${entry.status} (${entry.durationMs} ms)`, "up");
     } else {
-      showToast(`${target.name}: ${entry.error}`, "down");
+      showToast(`${target.name}: ${formatEntryError(entry)}`, "down");
     }
   } catch (err) {
-    showToast(err.message || "Test çalıştırılamadı.", "down");
+    showToast(err.message || t("errTestFailed"), "down");
   } finally {
     state.testingIds.delete(targetId);
     renderDashboard();
@@ -241,40 +242,40 @@ async function handleRunTest(targetId) {
 }
 
 async function handleTestAll() {
-  const activeTargets = state.targets.filter((t) => !t.paused);
+  const activeTargets = state.targets.filter((tItem) => !tItem.paused);
   if (!activeTargets.length) {
-    showToast("Test edilecek aktif hedef bulunmuyor.");
+    showToast(t("toastNoActiveTest"));
     return;
   }
 
   const btn = document.getElementById("test-all-btn");
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Test ediliyor...</span>';
+  btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(t("testing"))}</span>`;
 
-  activeTargets.forEach((t) => state.testingIds.add(t.id));
+  activeTargets.forEach((item) => state.testingIds.add(item.id));
   renderDashboard();
 
   let okCount = 0;
   let failCount = 0;
 
   try {
-    const results = await Promise.all(activeTargets.map((t) => api.testTarget(t.id)));
+    const results = await Promise.all(activeTargets.map((item) => api.testTarget(item.id)));
     results.forEach((res) => {
       if (res.entry.ok) okCount += 1;
       else failCount += 1;
     });
     state.targets = await api.getTargets();
     if (failCount === 0) {
-      showToast(`${okCount} hedefin tamamı başarıyla yanıt verdi.`, "up");
+      showToast(t("toastAllOk", { count: okCount }), "up");
     } else {
-      showToast(`Test tamamlandı: ${okCount} başarılı, ${failCount} hatalı.`, "down");
+      showToast(t("toastAllMixed", { ok: okCount, fail: failCount }), "down");
     }
   } catch {
-    showToast("Toplu test sırasında bir hata oluştu.", "down");
+    showToast(t("errBatchFailed"), "down");
   } finally {
-    activeTargets.forEach((t) => state.testingIds.delete(t.id));
+    activeTargets.forEach((item) => state.testingIds.delete(item.id));
     btn.disabled = false;
-    btn.innerHTML = `${ICONS.bolt}<span>Tümünü Test Et</span>`;
+    btn.innerHTML = `${ICONS.bolt}<span data-i18n="testAll">${escapeHtml(t("testAll"))}</span>`;
     renderDashboard();
   }
 }
@@ -284,9 +285,13 @@ async function handleToggleTarget(targetId) {
     const updated = await api.toggleTarget(targetId);
     state.targets = await api.getTargets();
     renderDashboard();
-    showToast(updated.paused ? `${updated.name} duraklatıldı.` : `${updated.name} yeniden başlatıldı.`);
+    showToast(
+      updated.paused
+        ? t("toastTargetPaused", { name: updated.name })
+        : t("toastTargetResumed", { name: updated.name })
+    );
   } catch (err) {
-    showToast(err.message || "İşlem başarısız.", "down");
+    showToast(err.message || t("errActionFailed"), "down");
   }
 }
 
@@ -294,8 +299,7 @@ function openDeleteConfirm(targetId) {
   const target = state.targets.find((item) => item.id === targetId);
   if (!target) return;
   state.pendingDeleteId = targetId;
-  document.getElementById("confirm-message").textContent =
-    `"${target.name}" hedefini ve tüm kontrol geçmişini kalıcı olarak silmek istediğine emin misin?`;
+  document.getElementById("confirm-message").textContent = t("confirmDeleteMsg", { name: target.name });
   openModal("confirm-modal");
 }
 
@@ -341,6 +345,12 @@ function bindEvents() {
   document.getElementById("theme-toggle-btn").addEventListener("click", toggleTheme);
   document.getElementById("lock-theme-btn").addEventListener("click", toggleTheme);
 
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setLang(btn.dataset.lang);
+    });
+  });
+
   document.getElementById("toggle-key-visibility").addEventListener("click", () => {
     const input = document.getElementById("access-key-input");
     input.type = input.type === "password" ? "text" : "password";
@@ -355,19 +365,19 @@ function bindEvents() {
 
     errorEl.hidden = true;
     btn.disabled = true;
-    btn.textContent = "Doğrulanıyor...";
+    btn.textContent = t("verifyingBtn");
 
     try {
       await api.login(input.value);
       showUnlockedView();
       await loadAppData();
     } catch (err) {
-      errorEl.textContent = err.message || "Giriş başarısız.";
+      errorEl.textContent = err.message || t("errLoginFailed");
       errorEl.hidden = false;
       input.focus();
     } finally {
       btn.disabled = false;
-      btn.textContent = "Kilidi Aç";
+      btn.textContent = t("unlockBtn");
     }
   });
 
@@ -490,17 +500,17 @@ function bindEvents() {
       const editId = document.getElementById("target-id").value;
       if (editId) {
         await api.updateTarget(editId, payload);
-        showToast("Hedef güncellendi.", "up");
+        showToast(t("toastTargetUpdated"), "up");
       } else {
         await api.createTarget(payload);
-        showToast("Yeni hedef eklendi.", "up");
+        showToast(t("toastTargetAdded"), "up");
       }
       state.targets = await api.getTargets();
       closeModal("target-modal");
       setActiveTab("dashboard");
       renderDashboard();
     } catch (err) {
-      errorEl.textContent = err.message || "Form kaydedilemedi.";
+      errorEl.textContent = err.message || t("errSaveFailed");
       errorEl.hidden = false;
     }
   });
@@ -518,7 +528,7 @@ function bindEvents() {
     state.targets = await api.getTargets();
     closeModal("confirm-modal");
     renderDashboard();
-    showToast("Hedef silindi.");
+    showToast(t("toastTargetDeleted"));
   });
 
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -544,6 +554,8 @@ function bindEvents() {
 
 async function init() {
   initTheme();
+  initLang();
+  applyTranslations();
   bindEvents();
   const isUnlocked = await api.checkAuth();
   if (isUnlocked) {

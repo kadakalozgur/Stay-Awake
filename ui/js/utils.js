@@ -34,9 +34,9 @@ function getTargetStatus(target) {
 }
 
 function getStatusLabel(status) {
-  if (status === "up") return "Aktif";
-  if (status === "down") return "Hatalı";
-  return "Duraklatıldı";
+  if (status === "up") return t("statusUp");
+  if (status === "down") return t("statusDown");
+  return t("statusPaused");
 }
 
 function getTargetVisual(target, status) {
@@ -59,33 +59,33 @@ function getTargetVisual(target, status) {
 
 function formatInterval(minutes) {
   if (minutes < 60) {
-    return `${minutes} dk`;
+    return t("unitMin", { n: minutes });
   }
   if (minutes % 60 === 0) {
-    return `${minutes / 60} sa`;
+    return t("unitHour", { n: minutes / 60 });
   }
   const hours = Math.floor(minutes / 60);
   const rem = minutes % 60;
-  return `${hours} sa ${rem} dk`;
+  return t("unitHourMin", { h: hours, m: rem });
 }
 
 function formatRelativeTime(isoString) {
   if (!isoString) {
-    return "Henüz kontrol yok";
+    return t("noCheckYet");
   }
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
-  if (diffSec < 45) return "Az önce";
+  if (diffSec < 45) return t("justNow");
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin} dk önce`;
+  if (diffMin < 60) return t("minAgo", { n: diffMin });
   const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour} sa önce`;
+  if (diffHour < 24) return t("hourAgo", { n: diffHour });
   const diffDay = Math.floor(diffHour / 24);
-  return `${diffDay} gün önce`;
+  return t("dayAgo", { n: diffDay });
 }
 
 function formatDateTime(isoString) {
   const date = new Date(isoString);
-  return date.toLocaleString("tr-TR", {
+  return date.toLocaleString(getLocale(), {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -96,7 +96,7 @@ function formatDateTime(isoString) {
 
 function formatShortTime(isoString) {
   const date = new Date(isoString);
-  return date.toLocaleTimeString("tr-TR", {
+  return date.toLocaleTimeString(getLocale(), {
     hour: "2-digit",
     minute: "2-digit"
   });
@@ -104,9 +104,25 @@ function formatShortTime(isoString) {
 
 function formatStatusCode(entry) {
   if (entry.status === 0) {
-    return "Zaman Aşımı";
+    return t("timedOut");
   }
   return `HTTP ${entry.status}`;
+}
+
+function formatEntryError(entry) {
+  if (entry.ok) {
+    return "";
+  }
+  if (entry.status === 0) {
+    const sec = Math.max(1, Math.round(entry.durationMs / 1000));
+    return t("errTimeoutDetail", { sec });
+  }
+  return entry.error || formatStatusCode(entry);
+}
+
+function formatPercent(value) {
+  const fixed = value.toFixed(1);
+  return getLang() === "en" ? `${fixed}%` : `%${fixed}`;
 }
 
 function calculateUptimePercent(logs) {
@@ -156,18 +172,17 @@ function hideTooltip() {
 function buildCheckTooltipHtml(entry) {
   const statusClass = entry.ok ? "text-up" : "text-down";
   const statusText = formatStatusCode(entry);
-  const errorRow = entry.error
-    ? `<div class="tooltip-error">${escapeHtml(entry.error)}</div>`
-    : "";
+  const errText = formatEntryError(entry);
+  const errorRow = errText ? `<div class="tooltip-error">${escapeHtml(errText)}</div>` : "";
 
   return `
     <div class="tooltip-time">${escapeHtml(formatDateTime(entry.timestamp))}</div>
     <div class="tooltip-row">
-      <span>Durum</span>
+      <span>${escapeHtml(t("tooltipStatus"))}</span>
       <strong class="${statusClass}">${escapeHtml(statusText)}</strong>
     </div>
     <div class="tooltip-row">
-      <span>Yanıt</span>
+      <span>${escapeHtml(t("tooltipLatency"))}</span>
       <strong>${entry.durationMs} ms</strong>
     </div>
     ${errorRow}

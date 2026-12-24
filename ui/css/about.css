@@ -354,6 +354,10 @@
   font-size: 13.5px;
 }
 
+.about-cta-btn {
+  min-width: 158px;
+}
+
 @media (max-width: 1080px) {
   .flow-diagram {
     grid-template-columns: 1fr;
