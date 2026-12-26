@@ -69,6 +69,14 @@ Free-tier hosting platforms such as **Azure App Service (Free F1)** and **Render
 
 ### Security & Privacy
 
+#### Zero Data Collection & Zero Account Access
+
+- **No credentials or permissions requested:** Stay-Awake never asks for your Cloudflare API token, OAuth permissions, email address, or credit card.
+- **Your data never leaves your account:** Every target URL, custom header, API key, `ACCESS_KEY`, and check log stays strictly inside your own Cloudflare account and D1 database — nothing is ever sent to the author or any third-party server.
+- **Zero telemetry:** No analytics, no tracking scripts, no hidden callbacks. Because you fork and deploy the repository yourself, you can inspect 100% of the code running on your account.
+
+#### Built-In Application Protections
+
 Stay-Awake is designed to stay safe even if your `workers.dev` URL is discovered or guessed:
 
 - **Default Full Private Mode (`PUBLIC_STATUS=false`):** Unauthenticated visitors see only the lock screen; every `/api/targets*` endpoint returns `401 Unauthorized`.
@@ -82,17 +90,23 @@ Stay-Awake is designed to stay safe even if your `workers.dev` URL is discovered
 
 ### Deploy to Your Own Cloudflare Account (3 Steps, No Terminal)
 
-1. **Fork the repository:** Click **Fork** at the top-right of [kadakalozgur/Stay-Awake](https://github.com/kadakalozgur/Stay-Awake) to copy it into your own GitHub account. You can pull future updates anytime using **Sync fork**.
-2. **Import and deploy on Cloudflare:**
-   - Open [dash.cloudflare.com](https://dash.cloudflare.com/) → **Workers & Pages** → **Import a repository**.
-   - Select your forked `Stay-Awake` repository and click **Deploy**.
-   - Cloudflare provisions `stay-awake-db` (D1) and deploys both the UI and Cron engine. Tables are created automatically on first run.
-3. **Set your `ACCESS_KEY` secret:**
-   - Open your deployed Worker → **Settings → Variables & Secrets** → **Add** → choose **Secret**.
-   - Name: `ACCESS_KEY` · Value: a strong, unique password.
-   - Visit your `workers.dev` URL, unlock the panel with your key, and add your first target.
+Works completely on **Cloudflare's free plan** — no credit card and no local tools required:
 
-> If `DB` or `ACCESS_KEY` is still missing when you first open the URL, Stay-Awake displays a built-in **Setup Check** screen pointing directly to the missing Cloudflare setting.
+1. **Fork the repository:**
+   - Click **Fork** at the top-right of [kadakalozgur/Stay-Awake](https://github.com/kadakalozgur/Stay-Awake) to copy it into your own GitHub account.
+   - Whenever new updates are released, click **Sync fork** on GitHub and Cloudflare automatically redeploys your instance.
+2. **Import and deploy on Cloudflare:**
+   - Sign in to [dash.cloudflare.com](https://dash.cloudflare.com/) (or create a free account).
+   - Go to **Compute (Workers) → Workers & Pages → Create → Continue with GitHub** *(or **Import a repository**)*.
+   - Connect your GitHub account and select your forked `Stay-Awake` repository.
+   - Leave **Build command** empty *(plain HTML/CSS/JS — no build step required)* and keep **Deploy command** as `npx wrangler deploy`.
+   - Click **Deploy**. Cloudflare deploys the dashboard, API, Cron trigger, and automatically provisions `stay-awake-db` (D1). Database tables are created automatically on first boot — no SQL commands needed.
+3. **Set your `ACCESS_KEY` secret and unlock:**
+   - Open your newly deployed Worker → **Settings → Variables & Secrets** → **Add** → choose **Secret**.
+   - **Variable name:** `ACCESS_KEY` · **Value:** a strong, unique password → save.
+   - Open your `stay-awake.<subdomain>.workers.dev` URL, unlock the panel with your key, and add your first target.
+
+> **Built-in Setup Check:** If `DB` or `ACCESS_KEY` is still missing on first visit, Stay-Awake displays a **Setup Check** screen showing exactly which setting to add. If your Cloudflare plan requires manual D1 creation, simply create a D1 database named `stay-awake-db` under **Storage & Databases → D1** and bind it as `DB` under Worker **Settings → Bindings**.
 
 ---
 
@@ -258,6 +272,14 @@ Released under the [MIT License](LICENSE) — Created by [Özgür Kadakal](https
 
 ### Güvenlik ve Gizlilik
 
+#### Sıfır Veri Toplama ve Sıfır Hesap Yetkisi
+
+- **Hiçbir yetki veya bilgi talep edilmez:** Stay-Awake senden hiçbir Cloudflare API token'ı, OAuth yetkisi, e-posta adresi veya kredi kartı istemez.
+- **Verilerin hesabından dışarı çıkmaz:** Eklediğin tüm hedef URL'ler, özel header'lar, API anahtarları, `ACCESS_KEY` şifren ve kontrol logları yalnızca senin kendi Cloudflare hesabında ve D1 veritabanında kalır — geliştiriciye veya herhangi bir 3. parti sunucuya asla gönderilmez.
+- **Sıfır telemetri:** Analitik yok, takip betiği yok, gizli istek yok. Repoyu kendin fork'layıp yayınladığın için hesabında çalışan kodun %100'ünü doğrudan görebilirsin.
+
+#### Yerleşik Uygulama Korumaları
+
 Stay-Awake, `workers.dev` adresin bilinse veya tahmin edilse bile tam koruma sağlayacak şekilde tasarlandı:
 
 - **Varsayılan Tam Gizli Mod (`PUBLIC_STATUS=false`):** Oturum açmayan ziyaretçiler yalnızca kilit ekranını görür; tüm `/api/targets*` uçları `401 Unauthorized` döner.
@@ -271,17 +293,23 @@ Stay-Awake, `workers.dev` adresin bilinse veya tahmin edilse bile tam koruma sa�
 
 ### 3 Adımda Kendi Cloudflare Hesabına Kurulum *(Terminal Gerekmez)*
 
-1. **Repoyu Fork'la:** [kadakalozgur/Stay-Awake](https://github.com/kadakalozgur/Stay-Awake) sayfasının sağ üstündeki **Fork** butonuna basarak kendi GitHub hesabına ekle. İleride yeni sürümleri **Sync fork** ile tek tıkla alabilirsin.
-2. **Cloudflare'den Bağla ve Yayınla:**
-   - [dash.cloudflare.com](https://dash.cloudflare.com/) → **Workers & Pages** → **Import a repository** bölümüne gir.
-   - Kendi fork'ladığın `Stay-Awake` reposunu seçip **Deploy** de.
-   - Cloudflare `stay-awake-db` (D1) veritabanını hazırlar, arayüz ve Cron motorunu birlikte yayınlar. Tablolar ilk çalışmada otomatik kurulur.
-3. **`ACCESS_KEY` Gizli Anahtarını Tanımla:**
-   - Yayınlanan Worker'da **Settings → Variables & Secrets** → **Add** → **Secret** seçeneğini seç.
-   - İsim: `ACCESS_KEY` · Değer: güçlü ve tahmin edilmesi zor bir parola.
-   - `workers.dev` adresini aç, belirlediğin anahtarla kilidi aç ve ilk hedefini ekle.
+Tamamen **Cloudflare'in ücretsiz planında** çalışır — kredi kartı veya bilgisayarına araç kurulumu gerekmez:
 
-> Adresi ilk açtığında `DB` veya `ACCESS_KEY` hâlâ eksikse, Stay-Awake içindeki **Kurulum Kontrolü** ekranı hangi Cloudflare ayarının eksik olduğunu doğrudan gösterir.
+1. **Repoyu Fork'la:**
+   - [kadakalozgur/Stay-Awake](https://github.com/kadakalozgur/Stay-Awake) sayfasının sağ üstündeki **Fork** butonuna basarak kendi GitHub hesabına ekle.
+   - İleride yeni güncellemeler yayınlandığında GitHub'da **Sync fork**'a basman yeterli; Cloudflare kendi kopyanı otomatik olarak yeniden yayınlar.
+2. **Cloudflare'den Bağla ve Yayınla:**
+   - [dash.cloudflare.com](https://dash.cloudflare.com/) hesabına giriş yap *(yoksa ücretsiz hesap aç)*.
+   - **Compute (Workers) → Workers & Pages → Create → Continue with GitHub** *(veya **Import a repository**)* bölümüne gir.
+   - GitHub hesabını bağla ve kendi fork'ladığın `Stay-Awake` reposunu seç.
+   - **Build command** alanını boş bırak *(düz HTML/CSS/JS olduğu için derleme gerekmez)*, **Deploy command** alanını varsayılan `npx wrangler deploy` olarak bırak.
+   - **Deploy** butonuna bas. Cloudflare paneli, API'yi ve Cron zamanlayıcıyı yayınlar, `stay-awake-db` (D1) veritabanını otomatik hazırlar. Tablolar ilk çalışmada otomatik kurulur — SQL komutu yazman gerekmez.
+3. **`ACCESS_KEY` Gizli Anahtarını Tanımla ve Giriş Yap:**
+   - Yayınlanan Worker'ın içinde **Settings → Variables & Secrets** → **Add** → **Secret** seçeneğini seç.
+   - **Variable name:** `ACCESS_KEY` · **Value:** güçlü ve tahmin edilmesi zor bir şifre yazıp kaydet.
+   - `stay-awake.<subdomain>.workers.dev` adresini aç, belirlediğin anahtarla kilidi aç ve ilk hedefini ekle.
+
+> **Yerleşik Kurulum Kontrolü:** Adresi ilk açtığında `DB` veya `ACCESS_KEY` hâlâ eksikse, Stay-Awake içindeki **Kurulum Kontrolü** ekranı hangi ayarın eksik olduğunu doğrudan gösterir. Cloudflare hesabın D1'i manuel oluşturmanı isterse **Storage & Databases → D1** altından `stay-awake-db` adında bir veritabanı oluşturup Worker **Settings → Bindings** kısmından `DB` adıyla bağlaman yeterlidir.
 
 ---
 
