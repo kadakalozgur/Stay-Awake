@@ -75,6 +75,13 @@ Free-tier hosting platforms such as **Azure App Service (Free F1)** and **Render
 - **Your data never leaves your account:** Every target URL, custom header, API key, `ACCESS_KEY`, and check log stays strictly inside your own Cloudflare account and D1 database — nothing is ever sent to the author or any third-party server.
 - **Zero telemetry:** No analytics, no tracking scripts, no hidden callbacks. Because you fork and deploy the repository yourself, you can inspect 100% of the code running on your account.
 
+#### How `ACCESS_KEY` Is Stored & Managed
+
+- **Encrypted in Cloudflare Secrets:** Your `ACCESS_KEY` lives exclusively in Cloudflare's encrypted **Worker Secrets** store — never in GitHub, `wrangler.jsonc`, frontend files, D1, or browser `localStorage`. Once saved, not even you can view it back in plain text from the Cloudflare dashboard.
+- **Never exposed to the browser:** After login, your browser only stores an `HMAC-SHA256` signed `HttpOnly; Secure; SameSite=Lax` session cookie (7-day TTL) that JavaScript cannot access.
+- **Best practices:** Always set a strong, unique password (16+ random characters), click **Lock** on shared devices, and enable **2FA** on your Cloudflare account.
+- **Changing or rotating `ACCESS_KEY`:** Whenever you want to update your password or revoke access, open **Cloudflare Dashboard → Workers & Pages → `stay-awake` → Settings → Variables & Secrets**, replace `ACCESS_KEY` with a new secret, and save. Every existing session signed with the old key is immediately invalidated.
+
 #### Built-In Application Protections
 
 Stay-Awake is designed to stay safe even if your `workers.dev` URL is discovered or guessed:
@@ -277,6 +284,13 @@ Released under the [MIT License](LICENSE) — Created by [Özgür Kadakal](https
 - **Hiçbir yetki veya bilgi talep edilmez:** Stay-Awake senden hiçbir Cloudflare API token'ı, OAuth yetkisi, e-posta adresi veya kredi kartı istemez.
 - **Verilerin hesabından dışarı çıkmaz:** Eklediğin tüm hedef URL'ler, özel header'lar, API anahtarları, `ACCESS_KEY` şifren ve kontrol logları yalnızca senin kendi Cloudflare hesabında ve D1 veritabanında kalır — geliştiriciye veya herhangi bir 3. parti sunucuya asla gönderilmez.
 - **Sıfır telemetri:** Analitik yok, takip betiği yok, gizli istek yok. Repoyu kendin fork'layıp yayınladığın için hesabında çalışan kodun %100'ünü doğrudan görebilirsin.
+
+#### `ACCESS_KEY` Nerede Tutulur ve Nasıl Değiştirilir?
+
+- **Cloudflare Secret kasasında şifreli tutulur:** `ACCESS_KEY` değerin yalnızca Cloudflare'in şifreli **Worker Secrets** kasasında saklanır — GitHub'da, `wrangler.jsonc` içinde, arayüz dosyalarında, D1 veritabanında veya tarayıcı `localStorage` alanında asla bulunmaz. Kaydettikten sonra Cloudflare panelinde sen kendin bile düz metin olarak geri göremezsin.
+- **Tarayıcıya gönderilmez:** Giriş yaptıktan sonra tarayıcıda anahtarın kendisi değil, yalnızca JavaScript'in okuyamadığı `HMAC-SHA256` imzalı `HttpOnly; Secure; SameSite=Lax` oturum çerezi (7 gün geçerli) tutulur.
+- **Güvenlik önerileri:** Mutlaka güçlü ve benzersiz bir şifre (en az 16+ karakter) belirle, ortak bilgisayarlarda işin bitince **Kilitle** butonunu kullan ve Cloudflare hesabında **2FA (İki Adımlı Doğrulama)** aç.
+- **`ACCESS_KEY` nasıl değiştirilir?** Şifreni yenilemek veya mevcut erişimi kesmek istediğinde **Cloudflare Dashboard → Workers & Pages → `stay-awake` → Settings → Variables & Secrets** altından `ACCESS_KEY` değerini yeni bir şifreyle güncelleyip kaydetmen yeterlidir. Eski anahtarla açılmış tüm oturumlar aynı anda geçersiz olur.
 
 #### Yerleşik Uygulama Korumaları
 
