@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "test": "node --test",
     "db:migrate:local": "wrangler d1 migrations apply stay-awake-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply stay-awake-db --remote"
   },
