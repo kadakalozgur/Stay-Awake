@@ -106,6 +106,25 @@ function createMockD1() {
           targets.set(id, { ...existing, paused, updated_at: updatedAt });
           return { meta: { changes: 1 } };
         }
+        if (normalized.startsWith("UPDATE targets SET last_checked_at = NULL, updated_at = ? WHERE id = ?")) {
+          const [updatedAt, id] = params;
+          const existing = targets.get(id);
+          if (!existing) return { meta: { changes: 0 } };
+          targets.set(id, { ...existing, last_checked_at: null, updated_at: updatedAt });
+          return { meta: { changes: 1 } };
+        }
+        if (normalized.startsWith("UPDATE targets SET last_checked_at = NULL, updated_at = ?")) {
+          const [updatedAt] = params;
+          for (const [id, existing] of targets.entries()) {
+            targets.set(id, { ...existing, last_checked_at: null, updated_at: updatedAt });
+          }
+          return { meta: { changes: targets.size } };
+        }
+        if (normalized === "DELETE FROM check_logs") {
+          const count = logs.length;
+          logs.length = 0;
+          return { meta: { changes: count } };
+        }
         if (normalized.startsWith("DELETE FROM check_logs WHERE target_id = ?")) {
           for (let i = logs.length - 1; i >= 0; i -= 1) {
             if (logs[i].target_id === params[0]) logs.splice(i, 1);
@@ -272,6 +291,34 @@ test("enforces auth, rate limit, csrf, and target lifecycle", async () => {
   assert.equal(toggleRes.status, 200);
   const toggled = await toggleRes.json();
   assert.equal(toggled.target.paused, true);
+
+  const unauthClear = await handleApiRequest(
+    new Request("https://app.workers.dev/api/logs", { method: "DELETE" }),
+    env
+  );
+  assert.equal(unauthClear.status, 401);
+
+  const clearTargetRes = await handleApiRequest(
+    new Request(`https://app.workers.dev/api/targets/${target.id}/logs`, {
+      method: "DELETE",
+      headers: { Cookie: cookieHeader }
+    }),
+    env
+  );
+  assert.equal(clearTargetRes.status, 200);
+  const clearedTargetBody = await clearTargetRes.json();
+  assert.deepEqual(clearedTargetBody.target.logs, []);
+
+  const clearAllRes = await handleApiRequest(
+    new Request("https://app.workers.dev/api/logs", {
+      method: "DELETE",
+      headers: { Cookie: cookieHeader }
+    }),
+    env
+  );
+  assert.equal(clearAllRes.status, 200);
+  const clearAllBody = await clearAllRes.json();
+  assert.equal(clearAllBody.ok, true);
 
   const deleteRes = await handleApiRequest(
     new Request(`https://app.workers.dev/api/targets/${target.id}`, {

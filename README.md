@@ -143,6 +143,8 @@ Works completely on **Cloudflare's free plan** — no credit card and no local t
 | `PATCH` | `/api/targets/:id/toggle` | Auth required | Pauses or resumes scheduled checks for a target |
 | `POST` | `/api/targets/:id/test` | Auth required | Runs an immediate live HTTP check and records the result |
 | `GET` | `/api/targets/:id/logs` | Auth *(or `PUBLIC_STATUS=true`)* | Returns recent check logs for a single target |
+| `DELETE` | `/api/targets/:id/logs` | Auth required | Clears check history for a single target |
+| `DELETE` | `/api/logs` | Auth required | Clears check history for all targets |
 
 ---
 
@@ -353,6 +355,8 @@ Tamamen **Cloudflare'in ücretsiz planında** çalışır — kredi kartı veya 
 | `PATCH` | `/api/targets/:id/toggle` | Oturum zorunlu | Hedefin zamanlı kontrolünü duraklatır veya başlatır |
 | `POST` | `/api/targets/:id/test` | Oturum zorunlu | Anlık canlı HTTP testi çalıştırır ve sonucu kaydeder |
 | `GET` | `/api/targets/:id/logs` | Oturum *(veya `PUBLIC_STATUS=true`)* | Tek hedefin son kontrol kayıtlarını döner |
+| `DELETE` | `/api/targets/:id/logs` | Oturum zorunlu | Tek hedefin kontrol geçmişini temizler |
+| `DELETE` | `/api/logs` | Oturum zorunlu | Tüm hedeflerin kontrol geçmişini temizler |
 
 ---
 

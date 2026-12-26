@@ -74,7 +74,7 @@ function resetClientViewState() {
   state.sort = "errors";
   state.search = "";
   state.detailTargetId = null;
-  state.pendingDeleteId = null;
+  state.pendingConfirm = null;
   state.testingIds.clear();
   document.getElementById("target-list").innerHTML = "";
   document.getElementById("target-search").value = "";
@@ -118,7 +118,7 @@ const state = {
   selectedInterval: 15,
   testingIds: new Set(),
   detailTargetId: null,
-  pendingDeleteId: null,
+  pendingConfirm: null,
   authenticated: false,
   publicStatus: false,
   readOnly: false,
@@ -163,7 +163,7 @@ function closeModal(id) {
     state.detailTargetId = null;
   }
   if (id === "confirm-modal") {
-    state.pendingDeleteId = null;
+    state.pendingConfirm = null;
   }
 }
 
@@ -437,12 +437,52 @@ async function handleToggleTarget(targetId) {
   }
 }
 
+function openConfirmModal(config) {
+  state.pendingConfirm = config.action;
+  document.getElementById("confirm-title").textContent = config.title;
+  document.getElementById("confirm-message").textContent = config.message;
+  document.getElementById("confirm-delete-btn").textContent = config.confirmLabel;
+  openModal("confirm-modal");
+}
+
 function openDeleteConfirm(targetId) {
   const target = state.targets.find((item) => item.id === targetId);
   if (!target) return;
-  state.pendingDeleteId = targetId;
-  document.getElementById("confirm-message").textContent = t("confirmDeleteMsg", { name: target.name });
-  openModal("confirm-modal");
+  openConfirmModal({
+    action: { type: "delete", id: targetId },
+    title: t("confirmDeleteTitle"),
+    message: t("confirmDeleteMsg", { name: target.name }),
+    confirmLabel: t("confirmDeleteBtn")
+  });
+}
+
+function openClearTargetLogsConfirm(targetId) {
+  const target = state.targets.find((item) => item.id === targetId);
+  if (!target) return;
+  if (!target.logs.length) {
+    showToast(t("toastNoLogsToClear"));
+    return;
+  }
+  openConfirmModal({
+    action: { type: "clearLogs", id: targetId, name: target.name },
+    title: t("confirmClearTargetTitle"),
+    message: t("confirmClearTargetMsg", { name: target.name }),
+    confirmLabel: t("confirmClearBtn")
+  });
+}
+
+function openClearAllLogsConfirm() {
+  const hasLogs = state.targets.some((item) => item.logs && item.logs.length > 0);
+  if (!hasLogs) {
+    showToast(t("toastNoLogsToClear"));
+    return;
+  }
+  openConfirmModal({
+    action: { type: "clearAllLogs" },
+    title: t("confirmClearAllTitle"),
+    message: t("confirmClearAllMsg"),
+    confirmLabel: t("confirmClearBtn")
+  });
 }
 
 function applyAccessMode() {
@@ -452,6 +492,7 @@ function applyAccessMode() {
   document.getElementById("add-target-btn").hidden = readOnly;
   document.getElementById("lock-app-btn").hidden = readOnly;
   document.getElementById("test-all-btn").hidden = readOnly;
+  document.getElementById("clear-all-logs-btn").hidden = readOnly;
 }
 
 function startAutoRefresh() {
@@ -722,6 +763,7 @@ function bindEvents() {
   });
 
   document.getElementById("test-all-btn").addEventListener("click", handleTestAll);
+  document.getElementById("clear-all-logs-btn").addEventListener("click", openClearAllLogsConfirm);
 
   document.querySelectorAll(".filter-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -764,6 +806,8 @@ function bindEvents() {
     } else if (action === "detail") {
       renderDetailModal(id);
       openModal("detail-modal");
+    } else if (action === "clear-logs") {
+      openClearTargetLogsConfirm(id);
     } else if (action === "edit") {
       const target = state.targets.find((item) => item.id === id);
       if (target) openTargetModal(target);
@@ -848,19 +892,39 @@ function bindEvents() {
   });
 
   document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
-    if (!state.pendingDeleteId) return;
-    const id = state.pendingDeleteId;
+    const pending = state.pendingConfirm;
+    if (!pending) return;
+
+    const btn = document.getElementById("confirm-delete-btn");
+    btn.disabled = true;
+
     try {
-      await api.deleteTarget(id);
-      state.targets = await api.getTargets();
-      closeModal("confirm-modal");
-      renderDashboard();
-      showToast(t("toastTargetDeleted"));
+      if (pending.type === "delete") {
+        await api.deleteTarget(pending.id);
+        state.targets = await api.getTargets();
+        closeModal("confirm-modal");
+        renderDashboard();
+        showToast(t("toastTargetDeleted"));
+      } else if (pending.type === "clearLogs") {
+        await api.clearTargetLogs(pending.id);
+        state.targets = await api.getTargets();
+        closeModal("confirm-modal");
+        renderDashboard();
+        showToast(t("toastLogsCleared", { name: pending.name }));
+      } else if (pending.type === "clearAllLogs") {
+        await api.clearAllLogs();
+        state.targets = await api.getTargets();
+        closeModal("confirm-modal");
+        renderDashboard();
+        showToast(t("toastAllLogsCleared"));
+      }
     } catch (err) {
       closeModal("confirm-modal");
       if (!handleUnauthorizedError(err)) {
         showToast(err.message || t("errActionFailed"), "down");
       }
+    } finally {
+      btn.disabled = false;
     }
   });
 

@@ -8,6 +8,8 @@ import {
 } from "./auth.js";
 import { checkTarget } from "./checker.js";
 import {
+  clearAllLogs,
+  clearTargetLogs,
   createTarget,
   deleteTarget,
   getTargetById,
@@ -157,18 +159,28 @@ async function handleTargetItem(request, env, id, action, authenticated, publicS
   }
 
   if (action === "logs") {
-    if (request.method !== "GET") {
-      return json({ code: "METHOD_NOT_ALLOWED", error: "Desteklenmeyen HTTP metodu." }, 405);
+    if (request.method === "GET") {
+      if (!authenticated && !publicStatus) {
+        return json({ code: "UNAUTHORIZED", error: "Oturum açmanız gerekiyor." }, 401);
+      }
+      const target = await getTargetById(env.DB, id);
+      if (!target) {
+        return json({ code: "NOT_FOUND", error: "Hedef bulunamadı." }, 404);
+      }
+      const logs = await getTargetLogs(env.DB, id);
+      return json({ logs });
     }
-    if (!authenticated && !publicStatus) {
-      return json({ code: "UNAUTHORIZED", error: "Oturum açmanız gerekiyor." }, 401);
+    if (request.method === "DELETE") {
+      if (!authenticated) {
+        return json({ code: "UNAUTHORIZED", error: "Oturum açmanız gerekiyor." }, 401);
+      }
+      const updated = await clearTargetLogs(env.DB, id);
+      if (!updated) {
+        return json({ code: "NOT_FOUND", error: "Hedef bulunamadı." }, 404);
+      }
+      return json({ target: updated });
     }
-    const target = await getTargetById(env.DB, id);
-    if (!target) {
-      return json({ code: "NOT_FOUND", error: "Hedef bulunamadı." }, 404);
-    }
-    const logs = await getTargetLogs(env.DB, id);
-    return json({ logs });
+    return json({ code: "METHOD_NOT_ALLOWED", error: "Desteklenmeyen HTTP metodu." }, 405);
   }
 
   if (!authenticated) {
@@ -282,6 +294,20 @@ export async function handleApiRequest(request, env) {
       headers["Clear-Site-Data"] = '"cookies", "storage"';
     }
     return json({ ok: true, authenticated: false }, 200, headers);
+  }
+
+  if (path === "/api/logs") {
+    if (!setup.ready) {
+      return json({ code: "SETUP_INCOMPLETE", error: "Sunucu kurulumu henüz tamamlanmadı." }, 503);
+    }
+    if (request.method !== "DELETE") {
+      return json({ code: "METHOD_NOT_ALLOWED", error: "Desteklenmeyen HTTP metodu." }, 405);
+    }
+    if (!authenticated) {
+      return json({ code: "UNAUTHORIZED", error: "Oturum açmanız gerekiyor." }, 401);
+    }
+    const cleared = await clearAllLogs(env.DB);
+    return json({ ok: true, cleared });
   }
 
   if (path === "/api/targets" || path.startsWith("/api/targets/")) {

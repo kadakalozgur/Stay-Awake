@@ -285,6 +285,34 @@ export async function deleteTarget(db, id) {
   return Boolean(deleteRes.meta && deleteRes.meta.changes > 0);
 }
 
+export async function clearTargetLogs(db, targetId) {
+  await ensureSchema(db);
+  const existing = await getTargetById(db, targetId);
+  if (!existing) {
+    return null;
+  }
+
+  const now = Date.now();
+  await db.batch([
+    db.prepare("DELETE FROM check_logs WHERE target_id = ?").bind(targetId),
+    db.prepare("UPDATE targets SET last_checked_at = NULL, updated_at = ? WHERE id = ?").bind(now, targetId)
+  ]);
+
+  const updated = await getTargetById(db, targetId);
+  updated.logs = [];
+  return updated;
+}
+
+export async function clearAllLogs(db) {
+  await ensureSchema(db);
+  const now = Date.now();
+  const [deleteRes] = await db.batch([
+    db.prepare("DELETE FROM check_logs"),
+    db.prepare("UPDATE targets SET last_checked_at = NULL, updated_at = ?").bind(now)
+  ]);
+  return deleteRes.meta ? Number(deleteRes.meta.changes || 0) : 0;
+}
+
 export async function recordCheckResult(db, targetId, result) {
   await ensureSchema(db);
   const checkedAt = result.checkedAtMs || Date.now();

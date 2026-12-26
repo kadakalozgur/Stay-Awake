@@ -207,6 +207,9 @@ function renderTargets() {
                 <button type="button" class="btn btn-ghost btn-sm" data-action="detail" data-id="${escapeHtml(target.id)}">
                   ${ICONS.doc}<span>${escapeHtml(t("detailsLogs"))}</span>
                 </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="clear-logs" data-id="${escapeHtml(target.id)}"${!target.logs.length || isTesting ? " disabled" : ""}>
+                  ${ICONS.eraser}<span>${escapeHtml(t("clearLogs"))}</span>
+                </button>
               </div>
               <div class="target-actions-right">
                 <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(target.id)}">

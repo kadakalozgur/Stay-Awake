@@ -385,6 +385,28 @@ const localApi = {
   async getTargetLogs(id) {
     const target = readStoredTargets().find((item) => item.id === id);
     return target ? target.logs : [];
+  },
+
+  async clearTargetLogs(id) {
+    const targets = readStoredTargets();
+    const target = targets.find((item) => item.id === id);
+    if (!target) {
+      throw new Error(t("errNotFound"));
+    }
+    target.logs = [];
+    target.lastCheckedAt = null;
+    writeStoredTargets(targets);
+    return target;
+  },
+
+  async clearAllLogs() {
+    const targets = readStoredTargets();
+    targets.forEach((item) => {
+      item.logs = [];
+      item.lastCheckedAt = null;
+    });
+    writeStoredTargets(targets);
+    return { ok: true };
   }
 };
 
@@ -469,6 +491,19 @@ const remoteApi = {
       method: "GET"
     });
     return Array.isArray(data.logs) ? data.logs : [];
+  },
+
+  async clearTargetLogs(id) {
+    const data = await requestJson(`/api/targets/${encodeURIComponent(id)}/logs`, {
+      method: "DELETE"
+    });
+    return data.target;
+  },
+
+  async clearAllLogs() {
+    return requestJson("/api/logs", {
+      method: "DELETE"
+    });
   }
 };
 

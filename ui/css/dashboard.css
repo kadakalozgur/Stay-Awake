@@ -159,10 +159,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 #test-all-btn {
   min-width: 138px;
+}
+
+#clear-all-logs-btn {
+  min-width: 142px;
 }
 
 .search-box {
@@ -445,6 +450,10 @@
   min-width: 130px;
 }
 
+.target-actions [data-action="clear-logs"] {
+  min-width: 136px;
+}
+
 .target-actions [data-action="edit"] {
   min-width: 88px;
 }
@@ -554,6 +563,7 @@
   .toolbar-heading,
   .filter-pill,
   #test-all-btn,
+  #clear-all-logs-btn,
   .target-actions [data-action] {
     min-width: 0;
   }

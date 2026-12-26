@@ -55,6 +55,8 @@ const TRANSLATIONS = {
     sortName: "İsme göre (A-Z)",
     sortDefault: "Varsayılan sıra",
     testAll: "Tümünü Test Et",
+    clearAllLogs: "Tümünü Temizle",
+    clearAllLogsTitle: "Tüm hedeflerin kontrol kayıtlarını temizle",
     testing: "Test ediliyor...",
     emptyTitle: "Henüz izlenen bir hedef yok",
     emptyDesc: "Ücretsiz sunucularını veya veritabanlarını uyanık tutmak için ilk hedefini ekle.",
@@ -83,6 +85,7 @@ const TRANSLATIONS = {
     pause: "Duraklat",
     resume: "Başlat",
     detailsLogs: "Detay & Loglar",
+    clearLogs: "Geçmişi Temizle",
     edit: "Düzenle",
     delete: "Sil",
     aboutHeroTitle: "Sunucuların uyumasın, veritabanların duraklamasın",
@@ -182,6 +185,11 @@ const TRANSLATIONS = {
     confirmDeleteMsg: "\"{name}\" hedefini ve tüm kontrol geçmişini kalıcı olarak silmek istediğine emin misin?",
     confirmCancel: "Vazgeç",
     confirmDeleteBtn: "Evet, Sil",
+    confirmClearTargetTitle: "Kontrol Geçmişini Temizle",
+    confirmClearTargetMsg: "\"{name}\" hedefinin tüm kontrol kayıtlarını temizlemek istediğine emin misin? Hedef silinmez.",
+    confirmClearAllTitle: "Tüm Kontrol Kayıtlarını Temizle",
+    confirmClearAllMsg: "Tüm hedeflerin son kontrol geçmişini kalıcı olarak temizlemek istediğine emin misin? Hedefler silinmez.",
+    confirmClearBtn: "Evet, Temizle",
     errKeyEmpty: "Erişim anahtarı boş bırakılamaz.",
     errKeyShort: "Erişim anahtarı en az 3 karakter olmalıdır.",
     errInvalidKey: "Erişim anahtarı hatalı.",
@@ -213,7 +221,10 @@ const TRANSLATIONS = {
     toastTargetResumed: "{name} yeniden başlatıldı.",
     toastNoActiveTest: "Test edilecek aktif hedef bulunmuyor.",
     toastAllOk: "{count} hedefin tamamı başarıyla yanıt verdi.",
-    toastAllMixed: "Test tamamlandı: {ok} başarılı, {fail} hatalı."
+    toastAllMixed: "Test tamamlandı: {ok} başarılı, {fail} hatalı.",
+    toastLogsCleared: "{name} kontrol kayıtları temizlendi.",
+    toastAllLogsCleared: "Tüm hedeflerin kontrol kayıtları temizlendi.",
+    toastNoLogsToClear: "Temizlenecek kontrol kaydı bulunmuyor."
   },
   en: {
     pageTitle: "Stay-Awake — Keep-Alive & Uptime Dashboard",
@@ -271,6 +282,8 @@ const TRANSLATIONS = {
     sortName: "Name (A-Z)",
     sortDefault: "Default order",
     testAll: "Test All",
+    clearAllLogs: "Clear All Logs",
+    clearAllLogsTitle: "Clear check logs for all targets",
     testing: "Testing...",
     emptyTitle: "No targets monitored yet",
     emptyDesc: "Add your first endpoint to keep free-tier servers and databases awake.",
@@ -299,6 +312,7 @@ const TRANSLATIONS = {
     pause: "Pause",
     resume: "Resume",
     detailsLogs: "Details & Logs",
+    clearLogs: "Clear Logs",
     edit: "Edit",
     delete: "Delete",
     aboutHeroTitle: "Keep your servers awake and databases active",
@@ -398,6 +412,11 @@ const TRANSLATIONS = {
     confirmDeleteMsg: "Are you sure you want to permanently delete \"{name}\" and all its check history?",
     confirmCancel: "Cancel",
     confirmDeleteBtn: "Yes, Delete",
+    confirmClearTargetTitle: "Clear Check History",
+    confirmClearTargetMsg: "Are you sure you want to clear all check logs for \"{name}\"? The target itself will not be deleted.",
+    confirmClearAllTitle: "Clear All Check Logs",
+    confirmClearAllMsg: "Are you sure you want to permanently clear check history for all targets? Your targets will not be deleted.",
+    confirmClearBtn: "Yes, Clear",
     errKeyEmpty: "Access key cannot be empty.",
     errKeyShort: "Access key must be at least 3 characters.",
     errInvalidKey: "Invalid access key.",
@@ -429,7 +448,10 @@ const TRANSLATIONS = {
     toastTargetResumed: "{name} resumed.",
     toastNoActiveTest: "No active targets to test.",
     toastAllOk: "All {count} targets responded successfully.",
-    toastAllMixed: "Test complete: {ok} healthy, {fail} failed."
+    toastAllMixed: "Test complete: {ok} healthy, {fail} failed.",
+    toastLogsCleared: "Check logs cleared for {name}.",
+    toastAllLogsCleared: "Check logs cleared for all targets.",
+    toastNoLogsToClear: "No check logs to clear."
   }
 };
 
