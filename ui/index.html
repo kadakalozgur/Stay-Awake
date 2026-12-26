@@ -47,7 +47,7 @@
       </button>
     </div>
 
-    <div class="lock-card">
+    <div class="lock-card" id="lock-card">
       <div class="lock-brand">
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -73,12 +73,50 @@
           <p id="lock-error" class="form-error" hidden></p>
         </div>
         <button type="submit" class="btn btn-primary btn-block" id="lock-submit-btn" data-i18n="unlockBtn">Kilidi Aç</button>
+        <button type="button" class="btn btn-secondary btn-block lock-back-btn" id="back-to-public-btn" data-i18n="backToPublic" hidden>Vitrin Sayfasına Dön</button>
       </form>
 
-      <div class="lock-hint">
+      <div class="lock-hint" id="lock-preview-hint" hidden>
         <span class="hint-dot" aria-hidden="true"></span>
         <span data-i18n="lockHint">Önizleme modu: Şimdilik en az 3 karakterli herhangi bir anahtar ile giriş yapabilirsiniz.</span>
       </div>
+    </div>
+
+    <div class="lock-card setup-card" id="setup-card" hidden>
+      <div class="lock-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l3-8 4 16 3-8h6"></path>
+          </svg>
+        </span>
+        <h1 data-i18n="setupTitle">Kurulum Kontrolü</h1>
+      </div>
+      <p class="lock-desc" data-i18n="setupDesc">Paneli kullanmaya başlamadan önce Cloudflare ayarlarından eksik adımları tamamlayın.</p>
+
+      <ul class="setup-checklist">
+        <li class="setup-check-item is-ok">
+          <span class="check-dot" aria-hidden="true">✓</span>
+          <div>
+            <strong data-i18n="setupWorkerOk">Cloudflare Worker çalışıyor</strong>
+          </div>
+        </li>
+        <li class="setup-check-item" id="setup-check-db">
+          <span class="check-dot" id="setup-dot-db" aria-hidden="true">!</span>
+          <div>
+            <strong data-i18n="setupDbLabel">D1 Veritabanı (DB)</strong>
+            <p data-i18n-html="setupDbHint">Cloudflare panelinde <strong>Settings → Bindings</strong> altından <code>DB</code> adlı D1 bağlantısını ekleyin.</p>
+          </div>
+        </li>
+        <li class="setup-check-item" id="setup-check-key">
+          <span class="check-dot" id="setup-dot-key" aria-hidden="true">!</span>
+          <div>
+            <strong data-i18n="setupKeyLabel">Erişim Anahtarı (ACCESS_KEY)</strong>
+            <p data-i18n-html="setupKeyHint">Cloudflare panelinde <strong>Settings → Variables &amp; Secrets</strong> altından <code>ACCESS_KEY</code> adlı Secret ekleyin.</p>
+          </div>
+        </li>
+      </ul>
+
+      <button type="button" class="btn btn-primary btn-block" id="setup-recheck-btn" data-i18n="setupRecheckBtn">Durumu Yeniden Kontrol Et</button>
     </div>
 
     <div class="lock-footer">
@@ -112,6 +150,12 @@
         </div>
 
         <div class="navbar-actions">
+          <span class="meta-pill readonly-badge" id="readonly-badge" data-i18n="readOnlyBadge" hidden>Salt-Okunur</span>
+
+          <button type="button" class="btn btn-primary btn-pill" id="public-login-btn" hidden>
+            <span data-i18n="signInBtn">Giriş Yap</span>
+          </button>
+
           <button type="button" class="btn btn-primary btn-pill" id="add-target-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14"></path>
@@ -263,6 +307,12 @@
               <option value="name" data-i18n="sortName">İsme göre (A-Z)</option>
               <option value="default" data-i18n="sortDefault">Varsayılan sıra</option>
             </select>
+            <button type="button" class="icon-btn" id="refresh-targets-btn" data-i18n-title="refreshTitle" data-i18n-aria="refreshTitle" title="Verileri Yenile" aria-label="Verileri Yenile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
             <button type="button" class="btn btn-secondary btn-sm" id="test-all-btn">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M13 2L4.5 13.5h6L9.5 22 19.5 10.5h-6L13 2z"></path>

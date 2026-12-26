@@ -212,6 +212,10 @@
   border-color: var(--accent);
 }
 
+#refresh-targets-btn.is-spinning svg {
+  animation: spin 0.7s linear infinite;
+}
+
 .target-list {
   display: flex;
   flex-direction: column;
