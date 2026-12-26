@@ -1,3 +1,5 @@
+const AUTO_REFRESH_INTERVAL_MS = 60000;
+
 const state = {
   targets: [],
   activeTab: "dashboard",
@@ -7,7 +9,12 @@ const state = {
   selectedInterval: 15,
   testingIds: new Set(),
   detailTargetId: null,
-  pendingDeleteId: null
+  pendingDeleteId: null,
+  authenticated: false,
+  publicStatus: false,
+  readOnly: false,
+  refreshTimer: null,
+  isRefreshing: false
 };
 
 function applyTheme(theme) {
@@ -221,6 +228,8 @@ function collectTargetFormData() {
 
 function handleUnauthorizedError(err) {
   if (err && err.status === 401) {
+    state.authenticated = false;
+    state.readOnly = false;
     showLockedView();
     showToast(t("errUnauthorized"), "down");
     return true;
@@ -319,25 +328,141 @@ function openDeleteConfirm(targetId) {
   openModal("confirm-modal");
 }
 
+function applyAccessMode() {
+  const readOnly = state.readOnly;
+  document.getElementById("readonly-badge").hidden = !readOnly;
+  document.getElementById("public-login-btn").hidden = !readOnly;
+  document.getElementById("add-target-btn").hidden = readOnly;
+  document.getElementById("lock-app-btn").hidden = readOnly;
+  document.getElementById("test-all-btn").hidden = readOnly;
+}
+
+function startAutoRefresh() {
+  stopAutoRefresh();
+  if (api.isPreview()) {
+    return;
+  }
+  state.refreshTimer = setInterval(() => {
+    if (document.hidden || state.testingIds.size > 0) {
+      return;
+    }
+    const targetModalOpen = !document.getElementById("target-modal").hidden;
+    if (targetModalOpen) {
+      return;
+    }
+    handleRefreshTargets(true);
+  }, AUTO_REFRESH_INTERVAL_MS);
+}
+
+function stopAutoRefresh() {
+  if (state.refreshTimer) {
+    clearInterval(state.refreshTimer);
+    state.refreshTimer = null;
+  }
+}
+
+async function handleRefreshTargets(silent = false) {
+  if (state.isRefreshing) {
+    return;
+  }
+  state.isRefreshing = true;
+  const btn = document.getElementById("refresh-targets-btn");
+  btn.classList.add("is-spinning");
+  btn.disabled = true;
+
+  try {
+    state.targets = await api.getTargets();
+    renderDashboard();
+    if (!silent) {
+      showToast(t("toastRefreshed"));
+    }
+  } catch (err) {
+    if (!silent && !handleUnauthorizedError(err)) {
+      showToast(err.message || t("errActionFailed"), "down");
+    } else if (err && err.status === 401) {
+      handleUnauthorizedError(err);
+    }
+  } finally {
+    state.isRefreshing = false;
+    btn.classList.remove("is-spinning");
+    btn.disabled = false;
+  }
+}
+
 async function loadAppData() {
   state.targets = await api.getTargets();
+  applyAccessMode();
   renderDashboard();
+  startAutoRefresh();
 }
 
 function showUnlockedView() {
   document.getElementById("lock-screen").hidden = true;
   document.getElementById("app-shell").hidden = false;
+  applyAccessMode();
 }
 
 function showLockedView() {
+  stopAutoRefresh();
   closeAnyOpenModal();
   document.getElementById("app-shell").hidden = true;
   document.getElementById("lock-screen").hidden = false;
+  document.getElementById("setup-card").hidden = true;
+  document.getElementById("lock-card").hidden = false;
+  document.getElementById("lock-preview-hint").hidden = !api.isPreview();
+  document.getElementById("back-to-public-btn").hidden = !state.publicStatus;
   const input = document.getElementById("access-key-input");
   input.value = "";
   input.type = "password";
   document.getElementById("lock-error").hidden = true;
   input.focus();
+}
+
+function showSetupView(configured) {
+  stopAutoRefresh();
+  closeAnyOpenModal();
+  document.getElementById("app-shell").hidden = true;
+  document.getElementById("lock-screen").hidden = false;
+  document.getElementById("lock-card").hidden = true;
+  document.getElementById("setup-card").hidden = false;
+
+  const dbOk = Boolean(configured && configured.db);
+  const keyOk = Boolean(configured && configured.accessKey);
+
+  document.getElementById("setup-check-db").classList.toggle("is-ok", dbOk);
+  document.getElementById("setup-dot-db").textContent = dbOk ? "✓" : "!";
+  document.getElementById("setup-check-key").classList.toggle("is-ok", keyOk);
+  document.getElementById("setup-dot-key").textContent = keyOk ? "✓" : "!";
+}
+
+async function syncSessionView() {
+  const session = await api.getSession();
+  const configured = session.configured || { db: false, accessKey: false };
+  state.authenticated = Boolean(session.authenticated);
+  state.publicStatus = Boolean(session.publicStatus);
+
+  if (!configured.db || !configured.accessKey) {
+    state.readOnly = false;
+    showSetupView(configured);
+    return;
+  }
+
+  if (state.authenticated) {
+    state.readOnly = false;
+    showUnlockedView();
+    await loadAppData();
+    return;
+  }
+
+  if (state.publicStatus) {
+    state.readOnly = true;
+    showUnlockedView();
+    await loadAppData();
+    return;
+  }
+
+  state.readOnly = false;
+  showLockedView();
 }
 
 function handlePointTooltipEnter(e) {
@@ -385,6 +510,8 @@ function bindEvents() {
 
     try {
       await api.login(input.value);
+      state.authenticated = true;
+      state.readOnly = false;
       showUnlockedView();
       await loadAppData();
     } catch (err) {
@@ -399,7 +526,38 @@ function bindEvents() {
 
   document.getElementById("lock-app-btn").addEventListener("click", async () => {
     await api.logout();
+    state.authenticated = false;
+    state.readOnly = false;
     showLockedView();
+  });
+
+  document.getElementById("public-login-btn").addEventListener("click", () => {
+    showLockedView();
+  });
+
+  document.getElementById("back-to-public-btn").addEventListener("click", async () => {
+    if (!state.publicStatus) return;
+    state.readOnly = true;
+    showUnlockedView();
+    await loadAppData();
+  });
+
+  document.getElementById("setup-recheck-btn").addEventListener("click", async () => {
+    const btn = document.getElementById("setup-recheck-btn");
+    btn.disabled = true;
+    btn.textContent = t("setupCheckingBtn");
+    try {
+      await syncSessionView();
+    } catch (err) {
+      showToast(err.message || t("errNetwork"), "down");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("setupRecheckBtn");
+    }
+  });
+
+  document.getElementById("refresh-targets-btn").addEventListener("click", () => {
+    handleRefreshTargets(false);
   });
 
   document.getElementById("brand-home").addEventListener("click", () => {
@@ -456,6 +614,10 @@ function bindEvents() {
 
     const id = actionBtn.dataset.id;
     const action = actionBtn.dataset.action;
+
+    if (state.readOnly && action !== "detail") {
+      return;
+    }
 
     if (action === "test") {
       handleRunTest(id);
@@ -596,13 +758,7 @@ async function init() {
   applyTranslations();
   bindEvents();
   try {
-    const isUnlocked = await api.checkAuth();
-    if (isUnlocked) {
-      showUnlockedView();
-      await loadAppData();
-    } else {
-      showLockedView();
-    }
+    await syncSessionView();
   } catch {
     showLockedView();
   }

@@ -147,7 +147,7 @@ function renderTargets() {
     document.getElementById("empty-state-desc").textContent = hasAny
       ? t("emptyFilteredDesc")
       : t("emptyDesc");
-    document.getElementById("empty-add-btn").hidden = hasAny;
+    document.getElementById("empty-add-btn").hidden = hasAny || state.readOnly;
     return;
   }
 
@@ -181,6 +181,40 @@ function renderTargets() {
         target.headers && target.headers.length
           ? `<span class="meta-pill">${escapeHtml(t("headerCount", { n: target.headers.length }))}</span>`
           : "";
+
+      const actionsHtml = state.readOnly
+        ? `
+            <div class="target-actions">
+              <div class="target-actions-left">
+                <button type="button" class="btn btn-ghost btn-sm" data-action="detail" data-id="${escapeHtml(target.id)}">
+                  ${ICONS.doc}<span>${escapeHtml(t("detailsLogs"))}</span>
+                </button>
+              </div>
+            </div>
+          `
+        : `
+            <div class="target-actions">
+              <div class="target-actions-left">
+                <button type="button" class="btn btn-accent-soft btn-sm" data-action="test" data-id="${escapeHtml(target.id)}"${isTesting ? " disabled" : ""}>
+                  ${isTesting ? `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(t("testing"))}</span>` : `${ICONS.play}<span>${escapeHtml(t("testNow"))}</span>`}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="toggle" data-id="${escapeHtml(target.id)}">
+                  ${target.paused ? `${ICONS.play}<span>${escapeHtml(t("resume"))}</span>` : `${ICONS.pause}<span>${escapeHtml(t("pause"))}</span>`}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="detail" data-id="${escapeHtml(target.id)}">
+                  ${ICONS.doc}<span>${escapeHtml(t("detailsLogs"))}</span>
+                </button>
+              </div>
+              <div class="target-actions-right">
+                <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(target.id)}">
+                  ${ICONS.edit}<span>${escapeHtml(t("edit"))}</span>
+                </button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete" data-id="${escapeHtml(target.id)}">
+                  ${ICONS.trash}<span>${escapeHtml(t("delete"))}</span>
+                </button>
+              </div>
+            </div>
+          `;
 
       return `
         <article class="target-card accent-${visual.accent}${target.paused ? " is-paused" : ""}" data-card-id="${escapeHtml(target.id)}">
@@ -216,27 +250,7 @@ function renderTargets() {
               <div class="status-bars">${renderTargetBars(target)}</div>
             </div>
 
-            <div class="target-actions">
-              <div class="target-actions-left">
-                <button type="button" class="btn btn-accent-soft btn-sm" data-action="test" data-id="${escapeHtml(target.id)}"${isTesting ? " disabled" : ""}>
-                  ${isTesting ? `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(t("testing"))}</span>` : `${ICONS.play}<span>${escapeHtml(t("testNow"))}</span>`}
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-action="toggle" data-id="${escapeHtml(target.id)}">
-                  ${target.paused ? `${ICONS.play}<span>${escapeHtml(t("resume"))}</span>` : `${ICONS.pause}<span>${escapeHtml(t("pause"))}</span>`}
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" data-action="detail" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.doc}<span>${escapeHtml(t("detailsLogs"))}</span>
-                </button>
-              </div>
-              <div class="target-actions-right">
-                <button type="button" class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.edit}<span>${escapeHtml(t("edit"))}</span>
-                </button>
-                <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete" data-id="${escapeHtml(target.id)}">
-                  ${ICONS.trash}<span>${escapeHtml(t("delete"))}</span>
-                </button>
-              </div>
-            </div>
+            ${actionsHtml}
           </div>
         </article>
       `;
@@ -356,6 +370,7 @@ function renderDetailModal(targetId) {
   urlEl.href = target.url;
 
   const detailTestBtn = document.getElementById("detail-test-btn");
+  detailTestBtn.hidden = state.readOnly;
   const isTesting = state.testingIds.has(target.id);
   detailTestBtn.disabled = isTesting;
   detailTestBtn.innerHTML = isTesting
