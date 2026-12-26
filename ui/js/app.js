@@ -872,7 +872,7 @@ function bindEvents() {
 
   document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
     backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) {
+      if (e.target === backdrop && backdrop.id !== "target-modal") {
         closeModal(backdrop.id);
       }
     });
@@ -880,7 +880,12 @@ function bindEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      closeAnyOpenModal();
+      ["detail-modal", "confirm-modal"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.hidden) {
+          closeModal(id);
+        }
+      });
     }
   });
 }
