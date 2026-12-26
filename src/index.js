@@ -1,3 +1,4 @@
+import { handleApiRequest } from "./api.js";
 import { runScheduledChecks } from "./cron.js";
 
 function withSecurityHeaders(response) {
@@ -12,34 +13,25 @@ function withSecurityHeaders(response) {
   });
 }
 
-function jsonResponse(data, status = 200) {
-  return withSecurityHeaders(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store"
-      }
-    })
-  );
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/health") {
-      return jsonResponse({
-        ok: true,
-        configured: {
-          db: Boolean(env && env.DB),
-          accessKey: Boolean(env && env.ACCESS_KEY)
-        }
-      });
-    }
-
     if (url.pathname.startsWith("/api/")) {
-      return jsonResponse({ error: "API endpoints pending Stage 3." }, 501);
+      try {
+        const apiResponse = await handleApiRequest(request, env);
+        return withSecurityHeaders(apiResponse);
+      } catch {
+        return withSecurityHeaders(
+          new Response(JSON.stringify({ code: "INTERNAL_ERROR", error: "Beklenmeyen sunucu hatası." }), {
+            status: 500,
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": "no-store"
+            }
+          })
+        );
+      }
     }
 
     if (env && env.ASSETS) {
@@ -47,7 +39,15 @@ export default {
       return withSecurityHeaders(assetResponse);
     }
 
-    return jsonResponse({ error: "Static assets binding is missing." }, 500);
+    return withSecurityHeaders(
+      new Response(JSON.stringify({ code: "MISSING_ASSETS", error: "Static assets binding is missing." }), {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store"
+        }
+      })
+    );
   },
 
   async scheduled(controller, env, ctx) {
