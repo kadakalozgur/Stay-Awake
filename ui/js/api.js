@@ -277,7 +277,7 @@ const localApi = {
   async getSession() {
     return {
       configured: { db: true, accessKey: true },
-      authenticated: localStorage.getItem(STORAGE_KEYS.session) === "unlocked",
+      authenticated: sessionStorage.getItem(STORAGE_KEYS.session) === "unlocked",
       publicStatus: false,
       preview: true
     };
@@ -297,12 +297,12 @@ const localApi = {
     if (trimmed.length < 3) {
       throw new Error(t("errKeyShort"));
     }
-    localStorage.setItem(STORAGE_KEYS.session, "unlocked");
+    sessionStorage.setItem(STORAGE_KEYS.session, "unlocked");
     return { ok: true, authenticated: true };
   },
 
   async logout() {
-    localStorage.removeItem(STORAGE_KEYS.session);
+    sessionStorage.removeItem(STORAGE_KEYS.session);
     return { ok: true, authenticated: false };
   },
 
@@ -415,10 +415,10 @@ const remoteApi = {
     });
   },
 
-  async logout() {
+  async logout(options = {}) {
     return requestJson("/api/auth/logout", {
       method: "POST",
-      body: "{}"
+      body: JSON.stringify({ clearAll: Boolean(options.clearAll) })
     });
   },
 

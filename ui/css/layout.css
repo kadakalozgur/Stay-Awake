@@ -273,6 +273,31 @@
   min-width: 126px;
 }
 
+.btn-logout {
+  height: 36px;
+  min-width: 102px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+.btn-logout:hover {
+  background: var(--down-soft);
+  border-color: var(--down-border);
+  color: var(--down-text);
+}
+
+.btn-logout svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
 .nav-divider {
   width: 1px;
   height: 20px;
@@ -457,5 +482,11 @@
 
   .lang-btn span {
     display: none;
+  }
+
+  .btn-logout {
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 12px;
   }
 }

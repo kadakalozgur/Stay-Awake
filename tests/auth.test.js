@@ -36,10 +36,12 @@ test("builds and reads session cookies safely", () => {
   assert.match(httpsCookie, /HttpOnly/);
   assert.match(httpsCookie, /SameSite=Lax/);
   assert.match(httpsCookie, /Secure/);
+  assert.doesNotMatch(httpsCookie, /Max-Age=/);
 
   const httpCookie = buildSessionCookie("tok.sig", httpReq);
   assert.match(httpCookie, /HttpOnly/);
   assert.doesNotMatch(httpCookie, /Secure/);
+  assert.doesNotMatch(httpCookie, /Max-Age=/);
 
   const cleared = buildClearSessionCookie(httpsReq);
   assert.match(cleared, /Max-Age=0/);

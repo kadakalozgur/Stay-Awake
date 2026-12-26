@@ -281,4 +281,16 @@ test("enforces auth, rate limit, csrf, and target lifecycle", async () => {
     env
   );
   assert.equal(deleteRes.status, 200);
+
+  const logoutRes = await handleApiRequest(
+    new Request("https://app.workers.dev/api/auth/logout", {
+      method: "POST",
+      headers: { Cookie: cookieHeader, "Content-Type": "application/json" },
+      body: JSON.stringify({ clearAll: true })
+    }),
+    env
+  );
+  assert.equal(logoutRes.status, 200);
+  assert.match(logoutRes.headers.get("Set-Cookie") || "", /Max-Age=0/);
+  assert.equal(logoutRes.headers.get("Clear-Site-Data"), '"cookies", "storage"');
 });

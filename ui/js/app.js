@@ -1,4 +1,113 @@
 const AUTO_REFRESH_INTERVAL_MS = 60000;
+const TAB_SESSION_KEY = "stay_awake_tab_session";
+
+function isReloadNavigation() {
+  try {
+    if (window.performance && typeof window.performance.getEntriesByType === "function") {
+      const entries = window.performance.getEntriesByType("navigation");
+      if (entries && entries.length > 0 && entries[0].type) {
+        return entries[0].type === "reload";
+      }
+    }
+    if (window.performance && window.performance.navigation) {
+      return window.performance.navigation.type === 1;
+    }
+  } catch {
+  }
+  return false;
+}
+
+function hasActiveTabSession() {
+  try {
+    return sessionStorage.getItem(TAB_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markTabSessionActive() {
+  try {
+    sessionStorage.setItem(TAB_SESSION_KEY, "1");
+  } catch {
+  }
+}
+
+function clearTabSessionMarker() {
+  try {
+    sessionStorage.removeItem(TAB_SESSION_KEY);
+  } catch {
+  }
+}
+
+function clearAccessibleCookies() {
+  const raw = document.cookie || "";
+  if (!raw) {
+    return;
+  }
+  const hostname = window.location.hostname;
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const paths = ["/"];
+  let acc = "";
+  for (const part of pathParts) {
+    acc += `/${part}`;
+    paths.push(acc);
+  }
+
+  raw.split(";").forEach((entry) => {
+    const eqIdx = entry.indexOf("=");
+    const name = (eqIdx > -1 ? entry.slice(0, eqIdx) : entry).trim();
+    if (!name) {
+      return;
+    }
+    paths.forEach((path) => {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=${path}`;
+      if (hostname) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=${path}; domain=${hostname}`;
+      }
+    });
+  });
+}
+
+function resetClientViewState() {
+  state.targets = [];
+  state.filter = "all";
+  state.sort = "errors";
+  state.search = "";
+  state.detailTargetId = null;
+  state.pendingDeleteId = null;
+  state.testingIds.clear();
+  document.getElementById("target-list").innerHTML = "";
+  document.getElementById("target-search").value = "";
+  document.getElementById("target-sort").value = "errors";
+  document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.classList.toggle("is-active", pill.dataset.filter === "all");
+  });
+}
+
+async function handleSignOut() {
+  const btn = document.getElementById("lock-app-btn");
+  btn.disabled = true;
+  try {
+    await api.logout({ clearAll: true });
+  } catch {
+  }
+
+  clearAccessibleCookies();
+  try {
+    sessionStorage.clear();
+  } catch {
+  }
+  try {
+    localStorage.clear();
+  } catch {
+  }
+
+  state.authenticated = false;
+  state.readOnly = false;
+  resetClientViewState();
+  btn.disabled = false;
+  showLockedView();
+}
 
 const state = {
   targets: [],
@@ -235,6 +344,7 @@ function collectTargetFormData() {
 
 function handleUnauthorizedError(err) {
   if (err && err.status === 401) {
+    clearTabSessionMarker();
     state.authenticated = false;
     state.readOnly = false;
     showLockedView();
@@ -454,6 +564,16 @@ async function syncSessionView() {
     return;
   }
 
+  const canKeepSession = hasActiveTabSession() && isReloadNavigation();
+  if (state.authenticated && !canKeepSession) {
+    clearTabSessionMarker();
+    try {
+      await api.logout({ clearAll: false });
+    } catch {
+    }
+    state.authenticated = false;
+  }
+
   if (state.authenticated) {
     state.readOnly = false;
     showUnlockedView();
@@ -517,6 +637,7 @@ function bindEvents() {
 
     try {
       await api.login(input.value);
+      markTabSessionActive();
       state.authenticated = true;
       state.readOnly = false;
       showUnlockedView();
@@ -531,10 +652,20 @@ function bindEvents() {
     }
   });
 
-  document.getElementById("lock-app-btn").addEventListener("click", async () => {
-    await api.logout();
+  document.getElementById("lock-app-btn").addEventListener("click", handleSignOut);
+
+  window.addEventListener("pageshow", async (e) => {
+    if (!e.persisted || !state.authenticated) {
+      return;
+    }
+    clearTabSessionMarker();
+    try {
+      await api.logout({ clearAll: false });
+    } catch {
+    }
     state.authenticated = false;
     state.readOnly = false;
+    resetClientViewState();
     showLockedView();
   });
 

@@ -78,8 +78,8 @@ Free-tier hosting platforms such as **Azure App Service (Free F1)** and **Render
 #### How `ACCESS_KEY` Is Stored & Managed
 
 - **Encrypted in Cloudflare Secrets:** Your `ACCESS_KEY` lives exclusively in Cloudflare's encrypted **Worker Secrets** store — never in GitHub, `wrangler.jsonc`, frontend files, D1, or browser `localStorage`. Once saved, not even you can view it back in plain text from the Cloudflare dashboard.
-- **Never exposed to the browser:** After login, your browser only stores an `HMAC-SHA256` signed `HttpOnly; Secure; SameSite=Lax` session cookie (7-day TTL) that JavaScript cannot access.
-- **Best practices:** Always set a strong, unique password (16+ random characters), click **Lock** on shared devices, and enable **2FA** on your Cloudflare account.
+- **Never exposed to the browser:** After login, your browser only receives a session-only `HMAC-SHA256` signed `HttpOnly; Secure; SameSite=Lax` cookie that JavaScript cannot access. Reloading the page (`F5`) keeps your active tab unlocked, while closing the tab or returning later asks for `ACCESS_KEY` again.
+- **Best practices:** Always set a strong, unique password (16+ random characters), use **Sign Out** (which clears all cookies, `sessionStorage`, and `localStorage`) on shared devices, and enable **2FA** on your Cloudflare account.
 - **Changing or rotating `ACCESS_KEY`:** Whenever you want to update your password or revoke access, open **Cloudflare Dashboard → Workers & Pages → `stay-awake` → Settings → Variables & Secrets**, replace `ACCESS_KEY` with a new secret, and save. Every existing session signed with the old key is immediately invalidated.
 
 #### Built-In Application Protections
@@ -88,7 +88,7 @@ Stay-Awake is designed to stay safe even if your `workers.dev` URL is discovered
 
 - **Default Full Private Mode (`PUBLIC_STATUS=false`):** Unauthenticated visitors see only the lock screen; every `/api/targets*` endpoint returns `401 Unauthorized`.
 - **Optional Read-Only Showcase Mode (`PUBLIC_STATUS=true`):** Lets visitors view uptime status and charts while automatically stripping all custom headers and URL query strings (`?token=...`) server-side and blocking all write/test endpoints.
-- **Timing-Safe `ACCESS_KEY` & Signed Sessions:** Access keys are verified via `SHA-256` constant-time byte comparison. Sessions use `HMAC-SHA256` signed `HttpOnly; SameSite=Lax` cookies (`Secure` on HTTPS, 7-day TTL). Rotating `ACCESS_KEY` immediately invalidates all existing sessions.
+- **Timing-Safe `ACCESS_KEY` & Signed Sessions:** Access keys are verified via `SHA-256` constant-time byte comparison. Sessions use `HMAC-SHA256` signed session-only `HttpOnly; SameSite=Lax` cookies (`Secure` on HTTPS). Clicking **Sign Out** sends `Clear-Site-Data` and clears all cookies, `sessionStorage`, and `localStorage`. Rotating `ACCESS_KEY` immediately invalidates all existing sessions.
 - **Brute-Force Rate Limiting:** Client IPs are hashed with `SHA-256` (no plain IP addresses stored) and tracked in D1. `5` failed login attempts within 15 minutes trigger a 15-minute lockout (`429 Too Many Requests` + `Retry-After`).
 - **CSRF & HTTP Hardening:** State-changing API requests validate same-origin `Origin` headers, and every response includes `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer`.
 - **SSRF & Redirect Protection:** Blocks `localhost`, `.local`/`.internal`, cloud metadata (`169.254.169.254`), private/reserved IPv4, IPv6, and IPv4-mapped IPv6 ranges, embedded URL credentials, and non-HTTP protocols. Redirects are followed manually (up to `3` hops), re-validated on every hop, and stripped of custom headers whenever redirected to a different origin.
@@ -288,8 +288,8 @@ Released under the [MIT License](LICENSE) — Created by [Özgür Kadakal](https
 #### `ACCESS_KEY` Nerede Tutulur ve Nasıl Değiştirilir?
 
 - **Cloudflare Secret kasasında şifreli tutulur:** `ACCESS_KEY` değerin yalnızca Cloudflare'in şifreli **Worker Secrets** kasasında saklanır — GitHub'da, `wrangler.jsonc` içinde, arayüz dosyalarında, D1 veritabanında veya tarayıcı `localStorage` alanında asla bulunmaz. Kaydettikten sonra Cloudflare panelinde sen kendin bile düz metin olarak geri göremezsin.
-- **Tarayıcıya gönderilmez:** Giriş yaptıktan sonra tarayıcıda anahtarın kendisi değil, yalnızca JavaScript'in okuyamadığı `HMAC-SHA256` imzalı `HttpOnly; Secure; SameSite=Lax` oturum çerezi (7 gün geçerli) tutulur.
-- **Güvenlik önerileri:** Mutlaka güçlü ve benzersiz bir şifre (en az 16+ karakter) belirle, ortak bilgisayarlarda işin bitince **Kilitle** butonunu kullan ve Cloudflare hesabında **2FA (İki Adımlı Doğrulama)** aç.
+- **Tarayıcıya gönderilmez:** Giriş yaptıktan sonra tarayıcıda anahtarın kendisi değil, yalnızca JavaScript'in okuyamadığı oturum-süreli `HMAC-SHA256` imzalı `HttpOnly; Secure; SameSite=Lax` çerezi tutulur. Sayfa yenilemede (`F5`) oturum açık kalır; siteden çıkıp tekrar girildiğinde `ACCESS_KEY` yeniden istenir.
+- **Güvenlik önerileri:** Mutlaka güçlü ve benzersiz bir şifre (en az 16+ karakter) belirle, ortak bilgisayarlarda tüm çerezleri, `sessionStorage` ve `localStorage` verilerini temizleyen **Çıkış Yap** butonunu kullan ve Cloudflare hesabında **2FA (İki Adımlı Doğrulama)** aç.
 - **`ACCESS_KEY` nasıl değiştirilir?** Şifreni yenilemek veya mevcut erişimi kesmek istediğinde **Cloudflare Dashboard → Workers & Pages → `stay-awake` → Settings → Variables & Secrets** altından `ACCESS_KEY` değerini yeni bir şifreyle güncelleyip kaydetmen yeterlidir. Eski anahtarla açılmış tüm oturumlar aynı anda geçersiz olur.
 
 #### Yerleşik Uygulama Korumaları
@@ -298,7 +298,7 @@ Stay-Awake, `workers.dev` adresin bilinse veya tahmin edilse bile tam koruma sa�
 
 - **Varsayılan Tam Gizli Mod (`PUBLIC_STATUS=false`):** Oturum açmayan ziyaretçiler yalnızca kilit ekranını görür; tüm `/api/targets*` uçları `401 Unauthorized` döner.
 - **İsteğe Bağlı Salt-Okunur Vitrin Modu (`PUBLIC_STATUS=true`):** Ziyaretçilerin yalnızca durum ve grafikleri görmesine izin verir; tüm özel header'lar ve URL sorgu parametreleri (`?token=...`) sunucu tarafında temizlenir, tüm yazma ve test uçları kapalı kalır.
-- **Sabit-Zamanlı `ACCESS_KEY` ve İmzalı Oturum:** Erişim anahtarı `SHA-256` sabit-zamanlı byte karşılaştırmasıyla doğrulanır. Oturumlar `HMAC-SHA256` imzalı `HttpOnly; SameSite=Lax` çerezleriyle (HTTPS'te `Secure`, 7 gün geçerli) yönetilir. `ACCESS_KEY` değiştirildiğinde önceki tüm oturumlar anında geçersiz olur.
+- **Sabit-Zamanlı `ACCESS_KEY` ve İmzalı Oturum:** Erişim anahtarı `SHA-256` sabit-zamanlı byte karşılaştırmasıyla doğrulanır. Oturumlar `HMAC-SHA256` imzalı oturum-süreli `HttpOnly; SameSite=Lax` çerezleriyle (HTTPS'te `Secure`) yönetilir. **Çıkış Yap** tıklandığında `Clear-Site-Data` ile birlikte tüm çerezler, `sessionStorage` ve `localStorage` silinir. `ACCESS_KEY` değiştirildiğinde önceki tüm oturumlar anında geçersiz olur.
 - **Brute-Force Hız Sınırı:** İstemci IP'leri D1'e açık metin yazılmadan `SHA-256` özetiyle saklanır. 15 dakika içinde `5` hatalı giriş denemesinde 15 dakikalık engelleme (`429 Too Many Requests` + `Retry-After`) uygulanır.
 - **CSRF ve HTTP Güvenlik Başlıkları:** Değişiklik yapan API isteklerinde aynı-kaynak `Origin` doğrulaması yapılır; her yanıtta `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` ve `Referrer-Policy: no-referrer` başlıkları gönderilir.
 - **SSRF ve Yönlendirme Koruması:** `localhost`, `.local`/`.internal`, bulut metadata (`169.254.169.254`), özel/ayrılmış IPv4, IPv6 ve IPv4-eşlemeli IPv6 aralıkları, URL içi kimlik bilgileri ve HTTP dışı protokoller engellenir. Yönlendirmeler manuel olarak (en fazla `3` adım) izlenir, her adımda yeniden doğrulanır ve farklı domain'e geçildiğinde özel header'lar otomatik temizlenir.

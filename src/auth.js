@@ -1,5 +1,5 @@
 const SESSION_COOKIE_NAME = "stay_awake_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
+const SESSION_TTL_SECONDS = 60 * 60 * 24;
 const KEY_DOMAIN_PREFIX = "stay-awake-session-v1:";
 
 const encoder = new TextEncoder();
@@ -124,14 +124,16 @@ function isHttpsRequest(request) {
   }
 }
 
-export function buildSessionCookie(token, request, maxAgeSeconds = SESSION_TTL_SECONDS) {
+export function buildSessionCookie(token, request, maxAgeSeconds) {
   const parts = [
     `${SESSION_COOKIE_NAME}=${token}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
-    `Max-Age=${maxAgeSeconds}`
+    "SameSite=Lax"
   ];
+  if (typeof maxAgeSeconds === "number") {
+    parts.push(`Max-Age=${maxAgeSeconds}`);
+  }
   if (isHttpsRequest(request)) {
     parts.push("Secure");
   }

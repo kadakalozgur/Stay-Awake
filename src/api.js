@@ -275,11 +275,13 @@ export async function handleApiRequest(request, env) {
     if (request.method !== "POST") {
       return json({ code: "METHOD_NOT_ALLOWED", error: "Desteklenmeyen HTTP metodu." }, 405);
     }
-    return json(
-      { ok: true, authenticated: false },
-      200,
-      { "Set-Cookie": buildClearSessionCookie(request) }
-    );
+    const body = await parseJsonBody(request);
+    const clearAll = Boolean(body.ok && body.data && body.data.clearAll);
+    const headers = { "Set-Cookie": buildClearSessionCookie(request) };
+    if (clearAll) {
+      headers["Clear-Site-Data"] = '"cookies", "storage"';
+    }
+    return json({ ok: true, authenticated: false }, 200, headers);
   }
 
   if (path === "/api/targets" || path.startsWith("/api/targets/")) {
