@@ -118,6 +118,8 @@ export function validateTargetPayload(raw) {
     }
   }
 
+  const acceptAuthStatus = Boolean(raw.acceptAuthStatus);
+
   return {
     ok: true,
     data: {
@@ -126,7 +128,8 @@ export function validateTargetPayload(raw) {
       method,
       intervalMinutes,
       timeoutSeconds,
-      headers
+      headers,
+      acceptAuthStatus
     }
   };
 }
@@ -147,6 +150,7 @@ export function sanitizeTargetForPublic(target) {
     intervalMinutes: target.intervalMinutes,
     timeoutSeconds: target.timeoutSeconds,
     headers: [],
+    acceptAuthStatus: Boolean(target.acceptAuthStatus),
     paused: target.paused,
     lastCheckedAt: target.lastCheckedAt,
     logs: Array.isArray(target.logs) ? target.logs : []

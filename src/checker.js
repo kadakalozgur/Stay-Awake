@@ -54,6 +54,16 @@ function buildRequestHeaders(customHeaders, includeCustom) {
   return headers;
 }
 
+function isHealthyStatus(status, acceptAuthStatus) {
+  if (status >= 200 && status < 400) {
+    return true;
+  }
+  if (acceptAuthStatus && (status === 401 || status === 403)) {
+    return true;
+  }
+  return false;
+}
+
 async function cancelBodySafely(response) {
   try {
     if (response && response.body) {
@@ -136,7 +146,7 @@ export async function checkTarget(target, options = {}) {
       }
 
       const durationMs = Math.max(1, nowFn() - startedAt);
-      const ok = status >= 200 && status < 400;
+      const ok = isHealthyStatus(status, Boolean(target.acceptAuthStatus));
       const statusText = response.statusText ? ` ${response.statusText}` : "";
 
       return {

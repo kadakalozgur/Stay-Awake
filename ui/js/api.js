@@ -320,6 +320,7 @@ const localApi = {
       intervalMinutes: payload.intervalMinutes,
       timeoutSeconds: payload.timeoutSeconds,
       headers: payload.headers,
+      acceptAuthStatus: Boolean(payload.acceptAuthStatus),
       paused: false,
       logs: []
     };
@@ -341,7 +342,8 @@ const localApi = {
       method: payload.method,
       intervalMinutes: payload.intervalMinutes,
       timeoutSeconds: payload.timeoutSeconds,
-      headers: payload.headers
+      headers: payload.headers,
+      acceptAuthStatus: Boolean(payload.acceptAuthStatus)
     };
     writeStoredTargets(targets);
     return targets[index];

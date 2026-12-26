@@ -9,11 +9,13 @@ test("validates well-formed target payload", () => {
     method: "get",
     intervalMinutes: 15,
     timeoutSeconds: 12,
-    headers: [{ key: "x-health-key", value: "abc123" }]
+    headers: [{ key: "x-health-key", value: "abc123" }],
+    acceptAuthStatus: true
   });
 
   assert.equal(res.ok, true);
   assert.equal(res.data.method, "GET");
+  assert.equal(res.data.acceptAuthStatus, true);
   assert.equal(res.data.headers.length, 1);
   assert.deepEqual(res.data.headers[0], { key: "x-health-key", value: "abc123" });
 });

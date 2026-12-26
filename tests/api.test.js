@@ -24,6 +24,9 @@ function createMockD1() {
         return null;
       },
       async all() {
+        if (normalized.startsWith("PRAGMA table_info(targets)")) {
+          return { results: [{ name: "id" }, { name: "accept_auth_status" }] };
+        }
         if (normalized.startsWith("SELECT * FROM targets ORDER BY created_at DESC")) {
           const rows = [...targets.values()].sort((a, b) => b.created_at - a.created_at);
           return { results: rows };
@@ -37,11 +40,22 @@ function createMockD1() {
         return { results: [] };
       },
       async run() {
-        if (normalized.startsWith("CREATE TABLE") || normalized.startsWith("CREATE INDEX")) {
+        if (normalized.startsWith("CREATE TABLE") || normalized.startsWith("CREATE INDEX") || normalized.startsWith("ALTER TABLE")) {
           return { meta: { changes: 0 } };
         }
         if (normalized.startsWith("INSERT INTO targets")) {
-          const [id, name, url, method, intervalMinutes, timeoutSeconds, headersJson, createdAt, updatedAt] = params;
+          const [
+            id,
+            name,
+            url,
+            method,
+            intervalMinutes,
+            timeoutSeconds,
+            headersJson,
+            acceptAuthStatus,
+            createdAt,
+            updatedAt
+          ] = params;
           targets.set(id, {
             id,
             name,
@@ -50,6 +64,7 @@ function createMockD1() {
             interval_minutes: intervalMinutes,
             timeout_seconds: timeoutSeconds,
             headers_json: headersJson,
+            accept_auth_status: acceptAuthStatus,
             paused: 0,
             last_checked_at: null,
             created_at: createdAt,
@@ -58,7 +73,17 @@ function createMockD1() {
           return { meta: { changes: 1 } };
         }
         if (normalized.startsWith("UPDATE targets SET name = ?")) {
-          const [name, url, method, intervalMinutes, timeoutSeconds, headersJson, updatedAt, id] = params;
+          const [
+            name,
+            url,
+            method,
+            intervalMinutes,
+            timeoutSeconds,
+            headersJson,
+            acceptAuthStatus,
+            updatedAt,
+            id
+          ] = params;
           const existing = targets.get(id);
           if (!existing) return { meta: { changes: 0 } };
           targets.set(id, {
@@ -69,6 +94,7 @@ function createMockD1() {
             interval_minutes: intervalMinutes,
             timeout_seconds: timeoutSeconds,
             headers_json: headersJson,
+            accept_auth_status: acceptAuthStatus,
             updated_at: updatedAt
           });
           return { meta: { changes: 1 } };
@@ -207,7 +233,8 @@ test("enforces auth, rate limit, csrf, and target lifecycle", async () => {
         method: "GET",
         intervalMinutes: 15,
         timeoutSeconds: 10,
-        headers: [{ key: "x-health-key", value: "top-secret" }]
+        headers: [{ key: "x-health-key", value: "top-secret" }],
+        acceptAuthStatus: true
       })
     }),
     env
@@ -215,6 +242,7 @@ test("enforces auth, rate limit, csrf, and target lifecycle", async () => {
   assert.equal(createRes.status, 201);
   const { target } = await createRes.json();
   assert.equal(target.name, "Azure API");
+  assert.equal(target.acceptAuthStatus, true);
 
   env.PUBLIC_STATUS = "true";
   const publicRes = await handleApiRequest(new Request("https://app.workers.dev/api/targets"), env);

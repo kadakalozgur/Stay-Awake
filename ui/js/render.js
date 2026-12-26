@@ -181,6 +181,9 @@ function renderTargets() {
         target.headers && target.headers.length
           ? `<span class="meta-pill">${escapeHtml(t("headerCount", { n: target.headers.length }))}</span>`
           : "";
+      const authStatusPill = target.acceptAuthStatus
+        ? `<span class="meta-pill">${escapeHtml(t("authStatusPill"))}</span>`
+        : "";
 
       const actionsHtml = state.readOnly
         ? `
@@ -239,6 +242,7 @@ function renderTargets() {
                 <span class="meta-pill ${latencyClass}">${escapeHtml(latencyText)}</span>
                 <span class="meta-pill" title="${escapeHtml(lastCheckedTitle)}">${escapeHtml(lastChecked)}</span>
                 ${headerPill}
+                ${authStatusPill}
               </div>
             </div>
 
@@ -406,7 +410,7 @@ function renderDetailModal(targetId) {
     tbody.innerHTML = reversedLogs
       .map((entry) => {
         const badgeClass = entry.ok ? "is-up" : "is-down";
-        const codeLabel = entry.ok ? `${entry.status} OK` : formatStatusCode(entry);
+        const codeLabel = entry.ok && entry.status === 200 ? "200 OK" : formatStatusCode(entry);
         const msg = entry.ok ? escapeHtml(t("logSuccess")) : escapeHtml(formatEntryError(entry));
         return `
           <tr>

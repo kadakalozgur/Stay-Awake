@@ -134,11 +134,13 @@ function openTargetModal(target) {
     document.getElementById("target-url").value = target.url;
     document.getElementById("target-method").value = target.method;
     document.getElementById("target-timeout").value = String(target.timeoutSeconds || 10);
+    document.getElementById("target-accept-auth").checked = Boolean(target.acceptAuthStatus);
     selectIntervalOption(target.intervalMinutes);
 
     const headers = target.headers || [];
     headers.forEach((h) => addHeaderRow(h.key, h.value));
-    advancedDetails.open = headers.length > 0 || target.timeoutSeconds !== 10;
+    advancedDetails.open =
+      headers.length > 0 || target.timeoutSeconds !== 10 || Boolean(target.acceptAuthStatus);
   } else {
     document.getElementById("target-modal-title").textContent = t("modalAddTitle");
     document.getElementById("target-save-btn").textContent = t("modalAddSave");
@@ -146,6 +148,7 @@ function openTargetModal(target) {
     document.getElementById("target-id").value = "";
     document.getElementById("target-method").value = "GET";
     document.getElementById("target-timeout").value = "10";
+    document.getElementById("target-accept-auth").checked = false;
     selectIntervalOption(15);
     advancedDetails.open = false;
   }
@@ -163,6 +166,7 @@ function applyTemplate(key) {
   document.getElementById("target-url").value = tpl.url;
   document.getElementById("target-method").value = tpl.method;
   document.getElementById("target-timeout").value = String(tpl.timeoutSeconds);
+  document.getElementById("target-accept-auth").checked = Boolean(tpl.acceptAuthStatus);
   selectIntervalOption(tpl.intervalMinutes);
 
   const headersContainer = document.getElementById("headers-container");
@@ -216,13 +220,16 @@ function collectTargetFormData() {
     headers.push({ key, value });
   });
 
+  const acceptAuthStatus = document.getElementById("target-accept-auth").checked;
+
   return {
     name,
     url,
     method,
     intervalMinutes,
     timeoutSeconds,
-    headers
+    headers,
+    acceptAuthStatus
   };
 }
 

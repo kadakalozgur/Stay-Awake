@@ -85,3 +85,56 @@ test("reports 5xx responses as failed checks", async () => {
   assert.equal(result.status, 503);
   assert.match(result.error, /503/);
 });
+
+test("treats 401 and 403 as healthy only when acceptAuthStatus is enabled and keeps 404 failing", async () => {
+  const fetch401 = async () => new Response("Unauthorized", { status: 401, statusText: "Unauthorized" });
+  const fetch403 = async () => new Response("Forbidden", { status: 403, statusText: "Forbidden" });
+  const fetch404 = async () => new Response("Not Found", { status: 404, statusText: "Not Found" });
+
+  const strict401 = await checkTarget(
+    { url: "https://api.example.com/private", method: "GET", timeoutSeconds: 10, headers: [] },
+    { fetchFn: fetch401 }
+  );
+  assert.equal(strict401.ok, false);
+  assert.equal(strict401.status, 401);
+
+  const allowed401 = await checkTarget(
+    {
+      url: "https://api.example.com/private",
+      method: "GET",
+      timeoutSeconds: 10,
+      headers: [],
+      acceptAuthStatus: true
+    },
+    { fetchFn: fetch401 }
+  );
+  assert.equal(allowed401.ok, true);
+  assert.equal(allowed401.status, 401);
+  assert.equal(allowed401.error, "");
+
+  const allowed403 = await checkTarget(
+    {
+      url: "https://api.example.com/admin",
+      method: "GET",
+      timeoutSeconds: 10,
+      headers: [],
+      acceptAuthStatus: true
+    },
+    { fetchFn: fetch403 }
+  );
+  assert.equal(allowed403.ok, true);
+  assert.equal(allowed403.status, 403);
+
+  const stillFail404 = await checkTarget(
+    {
+      url: "https://api.example.com/missing",
+      method: "GET",
+      timeoutSeconds: 10,
+      headers: [],
+      acceptAuthStatus: true
+    },
+    { fetchFn: fetch404 }
+  );
+  assert.equal(stillFail404.ok, false);
+  assert.equal(stillFail404.status, 404);
+});

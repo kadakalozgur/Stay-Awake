@@ -9,6 +9,7 @@ const SCHEMA_STATEMENTS = [
     interval_minutes INTEGER NOT NULL DEFAULT 15,
     timeout_seconds INTEGER NOT NULL DEFAULT 10,
     headers_json TEXT NOT NULL DEFAULT '[]',
+    accept_auth_status INTEGER NOT NULL DEFAULT 0,
     paused INTEGER NOT NULL DEFAULT 0,
     last_checked_at INTEGER,
     created_at INTEGER NOT NULL,
@@ -69,6 +70,7 @@ function mapTargetRow(row) {
     intervalMinutes: Number(row.interval_minutes),
     timeoutSeconds: Number(row.timeout_seconds),
     headers: parseHeaders(row.headers_json),
+    acceptAuthStatus: Boolean(row.accept_auth_status),
     paused: Boolean(row.paused),
     lastCheckedAt: row.last_checked_at ? new Date(Number(row.last_checked_at)).toISOString() : null,
     createdAt: new Date(Number(row.created_at)).toISOString(),
@@ -93,6 +95,22 @@ export async function ensureSchema(db) {
   }
   const statements = SCHEMA_STATEMENTS.map((sql) => db.prepare(sql));
   await db.batch(statements);
+
+  const tableInfo = await db.prepare("PRAGMA table_info(targets)").all();
+  const columns = tableInfo && Array.isArray(tableInfo.results) ? tableInfo.results : [];
+  if (columns.length > 0 && !columns.some((col) => col.name === "accept_auth_status")) {
+    try {
+      await db
+        .prepare("ALTER TABLE targets ADD COLUMN accept_auth_status INTEGER NOT NULL DEFAULT 0")
+        .run();
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : "").toLowerCase();
+      if (!msg.includes("duplicate column")) {
+        throw err;
+      }
+    }
+  }
+
   initializedDbs.add(db);
 }
 
@@ -176,13 +194,14 @@ export async function createTarget(db, data) {
   const id = crypto.randomUUID();
   const now = Date.now();
   const headersJson = JSON.stringify(data.headers || []);
+  const acceptAuthStatus = data.acceptAuthStatus ? 1 : 0;
 
   await db
     .prepare(
       `INSERT INTO targets (
         id, name, url, method, interval_minutes, timeout_seconds,
-        headers_json, paused, last_checked_at, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)`
+        headers_json, accept_auth_status, paused, last_checked_at, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, ?)`
     )
     .bind(
       id,
@@ -192,6 +211,7 @@ export async function createTarget(db, data) {
       data.intervalMinutes,
       data.timeoutSeconds,
       headersJson,
+      acceptAuthStatus,
       now,
       now
     )
@@ -211,12 +231,13 @@ export async function updateTarget(db, id, data) {
 
   const now = Date.now();
   const headersJson = JSON.stringify(data.headers || []);
+  const acceptAuthStatus = data.acceptAuthStatus ? 1 : 0;
 
   await db
     .prepare(
       `UPDATE targets
        SET name = ?, url = ?, method = ?, interval_minutes = ?,
-           timeout_seconds = ?, headers_json = ?, updated_at = ?
+           timeout_seconds = ?, headers_json = ?, accept_auth_status = ?, updated_at = ?
        WHERE id = ?`
     )
     .bind(
@@ -226,6 +247,7 @@ export async function updateTarget(db, id, data) {
       data.intervalMinutes,
       data.timeoutSeconds,
       headersJson,
+      acceptAuthStatus,
       now,
       id
     )

@@ -664,6 +664,21 @@
                 <label for="target-timeout" data-i18n="fieldTimeout">Zaman Aşımı (sn)</label>
                 <input type="number" id="target-timeout" min="3" max="60" value="10">
               </div>
+
+              <div class="field">
+                <label class="checkbox-option" for="target-accept-auth">
+                  <input type="checkbox" id="target-accept-auth">
+                  <span data-i18n="fieldAcceptAuth">401 / 403 yanıtlarını aktif say</span>
+                </label>
+                <div class="field-info-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <p data-i18n-html="fieldAcceptAuthHelp">Yetki (<code>Authorize</code>) gerektiren ve açık bir <code>/health</code> ucu olmayan API'ler için açabilirsiniz. Seçili değilse <code>401</code> veya <code>403</code> dönen korumalı uçlar panelde kırmızı (hatalı) görünür. <code>404</code> ve <code>5xx</code> kodları her zaman hatalı sayılır.</p>
+                </div>
+              </div>
             </div>
           </details>
 

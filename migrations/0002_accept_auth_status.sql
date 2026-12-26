@@ -1,0 +1,1 @@
+ALTER TABLE targets ADD COLUMN accept_auth_status INTEGER NOT NULL DEFAULT 0;
