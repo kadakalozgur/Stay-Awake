@@ -43,6 +43,10 @@ const TEMPLATES = {
   }
 };
 
+function isPreviewEnvironment() {
+  return typeof window !== "undefined" && window.location && window.location.protocol === "file:";
+}
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -207,9 +211,81 @@ function simulateCheck(target) {
   };
 }
 
-const api = {
+function mapApiErrorMessage(code, data) {
+  if (code === "RATE_LIMITED") {
+    const mins = Math.max(1, Math.ceil((Number(data.retryAfterSeconds) || 60) / 60));
+    return t("errRateLimited", { min: mins });
+  }
+  if (code === "INVALID_KEY") {
+    if (typeof data.remaining === "number" && data.remaining > 0) {
+      return t("errInvalidKeyRemaining", { count: data.remaining });
+    }
+    return t("errInvalidKey");
+  }
+  if (code === "EMPTY_KEY") return t("errKeyEmpty");
+  if (code === "UNAUTHORIZED") return t("errUnauthorized");
+  if (code === "SETUP_INCOMPLETE") return t("errSetupIncomplete");
+  if (code === "BLOCKED_HOST") return t("errBlockedHost");
+  if (code === "INVALID_URL") return t("errUrlInvalid");
+  if (code === "INVALID_PROTOCOL") return t("errUrlProtocol");
+  if (code === "CREDENTIALS_NOT_ALLOWED") return t("errUrlCredentials");
+  if (code === "FORBIDDEN_HEADER" || code === "INVALID_HEADER_NAME") return t("errForbiddenHeader");
+  if (code === "NOT_FOUND") return t("errNotFound");
+  return data.error || t("errActionFailed");
+}
+
+async function requestJson(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(path, {
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      ...options
+    });
+  } catch {
+    const err = new Error(t("errNetwork"));
+    err.code = "NETWORK_ERROR";
+    err.status = 0;
+    throw err;
+  }
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+  }
+
+  if (!response.ok) {
+    const err = new Error(mapApiErrorMessage(data.code, data));
+    err.status = response.status;
+    err.code = data.code || "HTTP_ERROR";
+    err.retryAfterSeconds = data.retryAfterSeconds;
+    err.remaining = data.remaining;
+    throw err;
+  }
+
+  return data;
+}
+
+const localApi = {
+  isPreview() {
+    return true;
+  },
+
+  async getSession() {
+    return {
+      configured: { db: true, accessKey: true },
+      authenticated: localStorage.getItem(STORAGE_KEYS.session) === "unlocked",
+      publicStatus: false,
+      preview: true
+    };
+  },
+
   async checkAuth() {
-    return localStorage.getItem(STORAGE_KEYS.session) === "unlocked";
+    const session = await this.getSession();
+    return session.authenticated;
   },
 
   async login(accessKey) {
@@ -222,12 +298,12 @@ const api = {
       throw new Error(t("errKeyShort"));
     }
     localStorage.setItem(STORAGE_KEYS.session, "unlocked");
-    return { ok: true };
+    return { ok: true, authenticated: true };
   },
 
   async logout() {
     localStorage.removeItem(STORAGE_KEYS.session);
-    return { ok: true };
+    return { ok: true, authenticated: false };
   },
 
   async getTargets() {
@@ -309,3 +385,89 @@ const api = {
     return target ? target.logs : [];
   }
 };
+
+const remoteApi = {
+  isPreview() {
+    return false;
+  },
+
+  async getSession() {
+    const data = await requestJson("/api/auth/session", { method: "GET" });
+    return {
+      configured: data.configured || { db: false, accessKey: false },
+      authenticated: Boolean(data.authenticated),
+      publicStatus: Boolean(data.publicStatus),
+      preview: false
+    };
+  },
+
+  async checkAuth() {
+    const session = await this.getSession();
+    return session.authenticated;
+  },
+
+  async login(accessKey) {
+    return requestJson("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ accessKey })
+    });
+  },
+
+  async logout() {
+    return requestJson("/api/auth/logout", {
+      method: "POST",
+      body: "{}"
+    });
+  },
+
+  async getTargets() {
+    const data = await requestJson("/api/targets", { method: "GET" });
+    return Array.isArray(data.targets) ? data.targets : [];
+  },
+
+  async createTarget(payload) {
+    const data = await requestJson("/api/targets", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    return data.target;
+  },
+
+  async updateTarget(id, payload) {
+    const data = await requestJson(`/api/targets/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    });
+    return data.target;
+  },
+
+  async deleteTarget(id) {
+    return requestJson(`/api/targets/${encodeURIComponent(id)}`, {
+      method: "DELETE"
+    });
+  },
+
+  async toggleTarget(id) {
+    const data = await requestJson(`/api/targets/${encodeURIComponent(id)}/toggle`, {
+      method: "PATCH",
+      body: "{}"
+    });
+    return data.target;
+  },
+
+  async testTarget(id) {
+    return requestJson(`/api/targets/${encodeURIComponent(id)}/test`, {
+      method: "POST",
+      body: "{}"
+    });
+  },
+
+  async getTargetLogs(id) {
+    const data = await requestJson(`/api/targets/${encodeURIComponent(id)}/logs`, {
+      method: "GET"
+    });
+    return Array.isArray(data.logs) ? data.logs : [];
+  }
+};
+
+const api = isPreviewEnvironment() ? localApi : remoteApi;

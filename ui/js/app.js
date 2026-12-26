@@ -219,6 +219,15 @@ function collectTargetFormData() {
   };
 }
 
+function handleUnauthorizedError(err) {
+  if (err && err.status === 401) {
+    showLockedView();
+    showToast(t("errUnauthorized"), "down");
+    return true;
+  }
+  return false;
+}
+
 async function handleRunTest(targetId) {
   if (state.testingIds.has(targetId)) {
     return;
@@ -235,7 +244,9 @@ async function handleRunTest(targetId) {
       showToast(`${target.name}: ${formatEntryError(entry)}`, "down");
     }
   } catch (err) {
-    showToast(err.message || t("errTestFailed"), "down");
+    if (!handleUnauthorizedError(err)) {
+      showToast(err.message || t("errTestFailed"), "down");
+    }
   } finally {
     state.testingIds.delete(targetId);
     renderDashboard();
@@ -271,8 +282,10 @@ async function handleTestAll() {
     } else {
       showToast(t("toastAllMixed", { ok: okCount, fail: failCount }), "down");
     }
-  } catch {
-    showToast(t("errBatchFailed"), "down");
+  } catch (err) {
+    if (!handleUnauthorizedError(err)) {
+      showToast(err.message || t("errBatchFailed"), "down");
+    }
   } finally {
     activeTargets.forEach((item) => state.testingIds.delete(item.id));
     btn.disabled = false;
@@ -292,7 +305,9 @@ async function handleToggleTarget(targetId) {
         : t("toastTargetResumed", { name: updated.name })
     );
   } catch (err) {
-    showToast(err.message || t("errActionFailed"), "down");
+    if (!handleUnauthorizedError(err)) {
+      showToast(err.message || t("errActionFailed"), "down");
+    }
   }
 }
 
@@ -517,6 +532,10 @@ function bindEvents() {
       setActiveTab("dashboard");
       renderDashboard();
     } catch (err) {
+      if (handleUnauthorizedError(err)) {
+        closeModal("target-modal");
+        return;
+      }
       errorEl.textContent = err.message || t("errSaveFailed");
       errorEl.hidden = false;
     }
@@ -531,11 +550,18 @@ function bindEvents() {
   document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
     if (!state.pendingDeleteId) return;
     const id = state.pendingDeleteId;
-    await api.deleteTarget(id);
-    state.targets = await api.getTargets();
-    closeModal("confirm-modal");
-    renderDashboard();
-    showToast(t("toastTargetDeleted"));
+    try {
+      await api.deleteTarget(id);
+      state.targets = await api.getTargets();
+      closeModal("confirm-modal");
+      renderDashboard();
+      showToast(t("toastTargetDeleted"));
+    } catch (err) {
+      closeModal("confirm-modal");
+      if (!handleUnauthorizedError(err)) {
+        showToast(err.message || t("errActionFailed"), "down");
+      }
+    }
   });
 
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -569,11 +595,15 @@ async function init() {
   document.getElementById("target-sort").value = state.sort;
   applyTranslations();
   bindEvents();
-  const isUnlocked = await api.checkAuth();
-  if (isUnlocked) {
-    showUnlockedView();
-    await loadAppData();
-  } else {
+  try {
+    const isUnlocked = await api.checkAuth();
+    if (isUnlocked) {
+      showUnlockedView();
+      await loadAppData();
+    } else {
+      showLockedView();
+    }
+  } catch {
     showLockedView();
   }
 }
