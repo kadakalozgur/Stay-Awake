@@ -106,20 +106,6 @@ function createMockD1() {
           targets.set(id, { ...existing, paused, updated_at: updatedAt });
           return { meta: { changes: 1 } };
         }
-        if (normalized.startsWith("UPDATE targets SET last_checked_at = NULL, updated_at = ? WHERE id = ?")) {
-          const [updatedAt, id] = params;
-          const existing = targets.get(id);
-          if (!existing) return { meta: { changes: 0 } };
-          targets.set(id, { ...existing, last_checked_at: null, updated_at: updatedAt });
-          return { meta: { changes: 1 } };
-        }
-        if (normalized.startsWith("UPDATE targets SET last_checked_at = NULL, updated_at = ?")) {
-          const [updatedAt] = params;
-          for (const [id, existing] of targets.entries()) {
-            targets.set(id, { ...existing, last_checked_at: null, updated_at: updatedAt });
-          }
-          return { meta: { changes: targets.size } };
-        }
         if (normalized === "DELETE FROM check_logs") {
           const count = logs.length;
           logs.length = 0;

@@ -292,24 +292,15 @@ export async function clearTargetLogs(db, targetId) {
     return null;
   }
 
-  const now = Date.now();
-  await db.batch([
-    db.prepare("DELETE FROM check_logs WHERE target_id = ?").bind(targetId),
-    db.prepare("UPDATE targets SET last_checked_at = NULL, updated_at = ? WHERE id = ?").bind(now, targetId)
-  ]);
+  await db.prepare("DELETE FROM check_logs WHERE target_id = ?").bind(targetId).run();
 
-  const updated = await getTargetById(db, targetId);
-  updated.logs = [];
-  return updated;
+  existing.logs = [];
+  return existing;
 }
 
 export async function clearAllLogs(db) {
   await ensureSchema(db);
-  const now = Date.now();
-  const [deleteRes] = await db.batch([
-    db.prepare("DELETE FROM check_logs"),
-    db.prepare("UPDATE targets SET last_checked_at = NULL, updated_at = ?").bind(now)
-  ]);
+  const deleteRes = await db.prepare("DELETE FROM check_logs").run();
   return deleteRes.meta ? Number(deleteRes.meta.changes || 0) : 0;
 }
 

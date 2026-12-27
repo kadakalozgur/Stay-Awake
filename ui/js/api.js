@@ -394,7 +394,6 @@ const localApi = {
       throw new Error(t("errNotFound"));
     }
     target.logs = [];
-    target.lastCheckedAt = null;
     writeStoredTargets(targets);
     return target;
   },
@@ -403,7 +402,6 @@ const localApi = {
     const targets = readStoredTargets();
     targets.forEach((item) => {
       item.logs = [];
-      item.lastCheckedAt = null;
     });
     writeStoredTargets(targets);
     return { ok: true };
